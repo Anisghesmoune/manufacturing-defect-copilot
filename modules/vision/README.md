@@ -50,6 +50,37 @@ Livrables générés dans `/kaggle/working/reports/baseline_v0/` :
 
 ---
 
-## Étapes suivantes
-- **Étape 5** : `modules/vision/src/train_cnn.py` (Fine-tuning ResNet-18/50 & EfficientNet-B0/B2 en 2 phases)
-- **Étape 6** : `modules/vision/src/calibrate.py`, `evaluate.py`, `gradcam.py`
+## Étape 5 — Fine-tuning CNN en 2 phases (`ResNet-18` vs `EfficientNet-B0`) sur Kaggle
+
+Résultat de référence à battre (Baseline V0) : **`Val F1 = 0.6335`** | **`Test F1 = 0.6891`** | **`Test ECE = 0.1118`**.
+
+```python
+# Cellule Kaggle (GPU T4 activé, Internet ON, HF_TOKEN coché)
+import os, subprocess
+from kaggle_secrets import UserSecretsClient
+
+os.environ["HF_TOKEN"] = UserSecretsClient().get_secret("HF_TOKEN")
+
+for model_name in ["resnet18", "efficientnet_b0"]:
+    subprocess.run([
+        "python3",
+        "/kaggle/working/manufacturing-defect-copilot/modules/vision/src/train_cnn.py",
+        "--hf_repo", "inspectra/inspectra-pcb-patches-v1",
+        "--model", model_name,
+        "--warmup_epochs", "4",
+        "--epochs", "25",
+        "--batch_size", "32",
+        "--out_dir", f"/kaggle/working/runs/{model_name}",
+        "--push_to_hub", "inspectra/inspectra-vision-cnn",
+    ], check=True)
+```
+
+Artefacts générés pour chaque modèle (et poussés en privé dans `inspectra/inspectra-vision-cnn`) :
+- `best_<model>.pt` (meilleur checkpoint selon `val F1 macro`)
+- `history_<model>.csv` & `training_curves_<model>.png` (courbes Loss & F1 Train vs Val)
+- `metrics_<model>.json` & `confusion_matrix_<model>.png`
+
+---
+
+## Étape suivante
+- **Étape 6** : `modules/vision/src/calibrate.py` (Temperature Scaling + seuil τ), `evaluate.py`, `gradcam.py`
