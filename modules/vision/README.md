@@ -3,56 +3,53 @@
 Voir la feuille de route complète dans [Module_Vision_CNN_PCB_Etapes.pdf](../../Module_Vision_CNN_PCB_Etapes.pdf).
 
 ## Classes cibles (7)
-`missing_hole`, `mouse_bite`, `open_circuit`, `short`, `spur`, `spurious_copper`, `normal_ok`.
+`missing_hole`, `mouse_bite`, `normal_ok`, `open_circuit`, `short`, `spur`, `spurious_copper`.
 
 ---
 
-## Étape 1 & 2 — Préparer les patchs `PKU-Market-PCB` (Local ou Kaggle)
+## Étape 1 & 2 — Préparer les patchs `PKU-Market-PCB` *(Déjà poussé sur Hugging Face)*
+Dataset privé versionné : **`inspectra/inspectra-pcb-patches-v1`** (3 445 patchs `224×224`, split anti-fuite par `template`, `leakage_check: PASSED`).
 
-### Option A — En local
-Téléchargez `PKU-Market-PCB` dans `data/raw/pku_pcb/`, puis lancez :
+Pour regénérer localement ou sur Kaggle :
 ```bash
-python modules/vision/src/data/build_patches.py \
-  --raw_dir data/raw/pku_pcb \
-  --out_dir data/processed/pcb_patches \
-  --group_by template \
-  --patch_size 224 \
-  --seed 42
-```
-
-### Option B — Sur Kaggle (recommandé : 0 téléchargement local)
-1. Créez un notebook Kaggle et ajoutez le dataset public **PKU-Market-PCB** (`PCB_DATASET`) dans *Add Input*.
-2. Ajoutez votre token privé `HF_TOKEN` dans *Kaggle Secrets* (optionnel, pour pousser vers Hugging Face).
-3. Exécutez ces 3 cellules :
-```bash
-# Cellule 1 : Cloner votre repo GitHub
-!git clone -b feat/vision-cnn https://github.com/<VOTRE_ORG>/Inspectra_Project.git
-%cd Inspectra_Project
-
-# Cellule 2 : Générer les patchs sans fuite + normal_ok (IoU == 0)
-!python modules/vision/src/data/build_patches.py \
-  --raw_dir /kaggle/input/pcb-defects \
+python3 modules/vision/src/data/build_patches.py \
+  --raw_dir /kaggle/input \
   --out_dir /kaggle/working/pcb_patches \
   --group_by template \
   --patch_size 224 \
   --seed 42
-
-# Cellule 3 (optionnel) : Pousser le dataset propre en PRIVÉ sur Hugging Face Hub
-# !pip install -q datasets huggingface-hub
-# !HF_TOKEN=$HF_TOKEN python modules/vision/src/data/build_patches.py \
-#   --raw_dir /kaggle/input/pcb-defects \
-#   --out_dir /kaggle/working/pcb_patches \
-#   --group_by template \
-#   --push_to_hub <VOTRE_HF_ORG>/inspectra-pcb-patches-v1
 ```
-
-> **Pourquoi `--group_by template` sur `PKU-Market-PCB` ?**
-> Les images de PKU sont générées à partir de **10 cartes modèles** (`01`, `04`, ..., `12`). Le split par `template` garantit qu'une carte modèle vue en `train` n'apparaît jamais en `val` ou `test`, évitant que le CNN ne mémorise le motif de cuivre de fond.
 
 ---
 
-## Étapes suivantes (Semaine 2–3)
-- **Étape 3** : `modules/vision/src/data/dataset.py` (PyTorch Dataset + augmentations industrielles)
-- **Étape 4** : `modules/vision/src/train_baseline.py` (Baseline V0)
-- **Étape 5** : `modules/vision/src/train_cnn.py` (ResNet / EfficientNet fine-tuning)
+## Étape 3 & 4 — DataLoader, Augmentations & Baseline V0 (sur Kaggle)
+
+La Baseline V0 extrait les embeddings 512-D d'un **ResNet18 pré-entraîné gelé** puis entraîne une **Régression Logistique** (avec réglage de `C` uniquement sur `val`). Elle peut aussi sauvegarder la grille visuelle des 20 patchs augmentés (`--save_aug_grid`).
+
+```python
+# Cellule Kaggle (après git clone + activation du secret HF_TOKEN)
+import os, subprocess
+from kaggle_secrets import UserSecretsClient
+
+os.environ["HF_TOKEN"] = UserSecretsClient().get_secret("HF_TOKEN")
+
+subprocess.run([
+    "python3",
+    "/kaggle/working/manufacturing-defect-copilot/modules/vision/src/train_baseline.py",
+    "--hf_repo", "inspectra/inspectra-pcb-patches-v1",
+    "--out_dir", "/kaggle/working/reports/baseline_v0",
+    "--batch_size", "32",
+    "--save_aug_grid",
+], check=True)
+```
+
+Livrables générés dans `/kaggle/working/reports/baseline_v0/` :
+- `augmentation_grid.png` (20 patchs augmentés — Étape 3)
+- `baseline_metrics.json` (Précision, Rappel, F1 par classe, F1 macro, ECE sur `val` et `test` — Étape 4)
+- `baseline_confusion_matrix.png` (Matrice de confusion sur `test` — Étape 4)
+
+---
+
+## Étapes suivantes
+- **Étape 5** : `modules/vision/src/train_cnn.py` (Fine-tuning ResNet-18/50 & EfficientNet-B0/B2 en 2 phases)
 - **Étape 6** : `modules/vision/src/calibrate.py`, `evaluate.py`, `gradcam.py`

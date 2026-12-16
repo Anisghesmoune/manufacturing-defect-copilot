@@ -48,13 +48,13 @@ llm:
   max_new_tokens: 768
 
 huggingface:
-  org: "YOUR_HF_ORG"
+  org: "inspectra"
   datasets:
-    pcb_patches: "YOUR_HF_ORG/inspectra-pcb-patches-v1"
-    pcb_tickets: "YOUR_HF_ORG/inspectra-pcb-tickets-v1"
-    pcb_reports: "YOUR_HF_ORG/inspectra-pcb-reports-v1"
+    pcb_patches: "inspectra/inspectra-pcb-patches-v1"
+    pcb_tickets: "inspectra/inspectra-pcb-tickets-v1"
+    pcb_reports: "inspectra/inspectra-pcb-reports-v1"
   models:
-    vision: "YOUR_HF_ORG/inspectra-vision-cnn"
-    nlp: "YOUR_HF_ORG/inspectra-nlp-tickets"
-    llm_lora: "YOUR_HF_ORG/inspectra-llm-lora"
+    vision: "inspectra/inspectra-vision-cnn"
+    nlp: "inspectra/inspectra-nlp-tickets"
+    llm_lora: "inspectra/inspectra-llm-lora"
 
