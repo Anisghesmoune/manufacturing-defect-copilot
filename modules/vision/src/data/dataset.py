@@ -15,6 +15,7 @@ from pathlib import Path
 import random
 from typing import Any, Callable, Optional
 
+import numpy as np
 import pandas as pd
 from PIL import Image
 
@@ -55,6 +56,26 @@ class RandomOrthogonalRotation:
         return img.rotate(angle)
 
 
+class RandomGaussianNoise:
+    """Ajoute un bruit gaussien capteur réaliste (picklable pour DataLoader multi-workers).
+
+    Corrige la fragilité Out-Of-Distribution détectée lors du stress-test `sensor_noise`.
+    """
+
+    def __init__(self, p: float = 0.35, sigma_range: tuple[float, float] = (3.0, 22.0)) -> None:
+        self.p = p
+        self.sigma_range = sigma_range
+
+    def __call__(self, img: Image.Image) -> Image.Image:
+        if random.random() >= self.p:
+            return img
+        sigma = random.uniform(self.sigma_range[0], self.sigma_range[1])
+        arr = np.asarray(img, dtype=np.float32)
+        noise = np.random.normal(0.0, sigma, size=arr.shape).astype(np.float32)
+        noisy = np.clip(arr + noise, 0.0, 255.0).astype(np.uint8)
+        return Image.fromarray(noisy)
+
+
 def build_transforms(split: str, image_size: int = 224, use_augmentation: bool = True) -> Callable:
     """Construit le pipeline torchvision pour `train` (augmenté) ou `val`/`test` (déterministe)."""
     from torchvision import transforms  # type: ignore[import-not-found]
@@ -73,6 +94,7 @@ def build_transforms(split: str, image_size: int = 224, use_augmentation: bool =
                     [transforms.GaussianBlur(kernel_size=3, sigma=(0.1, 1.2))],
                     p=0.25,
                 ),
+                RandomGaussianNoise(p=0.35, sigma_range=(3.0, 22.0)),
             ]
         )
 

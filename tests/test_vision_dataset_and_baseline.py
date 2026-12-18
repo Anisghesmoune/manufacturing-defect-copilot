@@ -12,6 +12,7 @@ from modules.vision.src.data.dataset import (
     CLASS_TO_IDX,
     IDX_TO_CLASS,
     PCBPatchManifestDataset,
+    RandomGaussianNoise,
     RandomOrthogonalRotation,
 )
 from modules.vision.src.train_baseline import (
@@ -34,6 +35,18 @@ def test_random_orthogonal_rotation_is_picklable_and_keeps_shape() -> None:
     im = Image.new("RGB", (224, 224), color=(10, 120, 40))
     out = restored(im)
     assert out.size == (224, 224)
+
+
+def test_random_gaussian_noise_is_picklable_and_applies_noise() -> None:
+    im = Image.new("RGB", (64, 64), color=(100, 120, 100))
+    noop = pickle.loads(pickle.dumps(RandomGaussianNoise(p=0.0)))
+    assert np.array_equal(np.asarray(noop(im)), np.asarray(im))
+
+    noisy_tf = pickle.loads(pickle.dumps(RandomGaussianNoise(p=1.0, sigma_range=(10.0, 15.0))))
+    out = noisy_tf(im)
+    assert out.size == (64, 64)
+    assert out.mode == "RGB"
+    assert np.abs(np.asarray(out, dtype=np.float32) - np.asarray(im, dtype=np.float32)).mean() > 3.0
 
 
 def test_manifest_dataset_loads_images_and_indices(tmp_path: Path) -> None:
