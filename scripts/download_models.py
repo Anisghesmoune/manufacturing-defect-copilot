@@ -1,23 +1,36 @@
-"""Télécharge les artefacts modèles (poids .pt / .onnx / adapters LoRA) depuis Hugging Face Hub.
+"""Télécharge les artefacts d'inférence (ONNX + calibration.json) depuis Hugging Face Hub.
 
 Usage :
     export HF_TOKEN=hf_xxx
-    python scripts/download_models.py --module vision
+    python3 scripts/download_models.py --module vision
 """
+
+from __future__ import annotations
 
 import argparse
 import os
 from pathlib import Path
+import sys
 
-from core.config import PROJECT_ROOT, load_config
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from core.config import PROJECT_ROOT, load_config  # noqa: E402
+
+VISION_INFERENCE_PATTERNS = [
+    "efficientnet_b0_v2/efficientnet_b0.onnx",
+    "efficientnet_b0_v2/calibration.json",
+]
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Download versioned model artifacts from Hugging Face Hub.")
-    parser.add_argument("--module", choices=["vision", "nlp", "llm", "all"], default="all")
+    parser.add_argument("--module", choices=["vision", "nlp", "llm", "all"], default="vision")
+    parser.add_argument("--full", action="store_true", help="Télécharger tout le dépôt (y compris les .pt et plots)")
     args = parser.parse_args()
 
-    from huggingface_hub import snapshot_download
+    from huggingface_hub import snapshot_download  # type: ignore[import-not-found]
 
     cfg = load_config()
     hf_models = cfg["huggingface"]["models"]
@@ -30,13 +43,20 @@ def main() -> None:
         if "YOUR_HF_ORG" in repo_id:
             print(f"[SKIP] Configurez huggingface.models.{repo_key} dans configs/config.yaml")
             continue
+
         local_dir = PROJECT_ROOT / "models_artifacts" / mod
         local_dir.mkdir(parents=True, exist_ok=True)
+        allow_patterns = VISION_INFERENCE_PATTERNS if (mod == "vision" and not args.full) else None
+
         print(f"Téléchargement {repo_id} -> {local_dir} ...")
-        snapshot_download(repo_id=repo_id, local_dir=str(local_dir), token=token)
-        print(f"[OK] {mod}")
+        snapshot_download(
+            repo_id=repo_id,
+            local_dir=str(local_dir),
+            allow_patterns=allow_patterns,
+            token=token,
+        )
+        print(f"[OK] {mod} prêt dans {local_dir}")
 
 
 if __name__ == "__main__":
     main()
-

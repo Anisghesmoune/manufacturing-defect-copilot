@@ -14,12 +14,13 @@ pcb_classes:
 
 vision:
   model_name: "efficientnet_b0"
-  model_version: "efficientnet_b0_pcb_v0_mock"
+  model_version: "efficientnet_b0_pcb_v2"
   input_size: 224
-  review_threshold: 0.80
+  review_threshold: 0.71
   top_k: 3
-  checkpoint_path: "models_artifacts/vision/best_model.pt"
-  calibration_path: "models_artifacts/vision/calibration.json"
+  onnx_path: "models_artifacts/vision/efficientnet_b0_v2/efficientnet_b0.onnx"
+  checkpoint_path: "models_artifacts/vision/efficientnet_b0_v2/best_efficientnet_b0.pt"
+  calibration_path: "models_artifacts/vision/efficientnet_b0_v2/calibration.json"
   gradcam_output_dir: "outputs/gradcam"
 
 nlp:

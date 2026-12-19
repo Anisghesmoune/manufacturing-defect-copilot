@@ -192,7 +192,7 @@ def run_baseline(
     import torch  # type: ignore[import-not-found]
 
     t0 = time.perf_counter()
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    device = torch.device("cuda" if     torch.cuda.is_available() else "cpu")
     print(f"[Baseline V0] Device : {device}")
 
     out_dir.mkdir(parents=True, exist_ok=True)

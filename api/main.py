@@ -9,18 +9,23 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from core.config import load_config
 from core.pipeline import ManufacturingCopilotPipeline
 from core.schemas import PipelineResponse, VisionOutput
+from modules.vision.predictor import build_vision_predictor
 
 config = load_config()
 app = FastAPI(
     title=config["project"]["name"],
     version=config["project"]["version"],
 )
-pipeline = ManufacturingCopilotPipeline()
+pipeline = ManufacturingCopilotPipeline(vision=build_vision_predictor(config))
 
 
 @app.get("/health")
 def health() -> dict[str, str]:
-    return {"status": "ok", "mvp_domain": config["project"]["mvp_domain"]}
+    return {
+        "status": "ok",
+        "mvp_domain": config["project"]["mvp_domain"],
+        "vision_backend": type(pipeline.vision).__name__,
+    }
 
 
 @app.post("/vision/predict", response_model=VisionOutput)
