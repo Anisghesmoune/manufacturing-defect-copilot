@@ -1,4 +1,4 @@
-"""Module 2 (NLP) — Partie 2 : Préparation du corpus de tickets PCB & split anti-fuite.
+"""Module 2 (NLP) — Partie 2 : Préparation du corpus de tickets PCB & split anti-fuite (v2).
 
 Construit un dataset bilingue (FR / EN + abréviations atelier) aligné sur les 3 cibles
 de `core/schemas.py` (`NLPOutput`) :
@@ -9,11 +9,13 @@ de `core/schemas.py` (`NLPOutput`) :
                                short_circuit, open_circuit, thermal_reflow_fault,
                                solder_mask_or_optical_fault, no_fault_routine
 
-Garanties scientifiques (parallèle exact de `build_patches.py` en Vision) :
+Garanties scientifiques (v2 — durcie suite au diagnostic Baseline V0) :
 - Déduplication stricte sur `clean_text`
-- Split groupé par famille de formulation (`group_id`) : `train` / `val` / `test`
-  n'ont AUCUN texte ni AUCUNE famille de formulation en commun (`leakage_check == PASSED`).
-- Présence de tickets « pièges à négation » (ex. "pas de court-circuit, RAS").
+- Alignement strict texte ↔ `subsystem` (chaque template est couplé à son vrai sous-système)
+- Formulations d'urgence disjointes entre `train`, `val` et `test` (zéro raccourci lexical)
+- Équilibre FR/EN garanti dans `train` (2 groupes FR + 2 groupes EN par panne)
+- Split groupé par `group_id` : `train` / `val` / `test` n'ont AUCUN `clean_text` ni
+  AUCUN `group_id` en commun (`leakage_check == PASSED`).
 """
 
 from __future__ import annotations
@@ -65,593 +67,662 @@ _AOI_IDS = ("AOI-01", "AOI-02", "AOI-L3", "CAM-AOI-2")
 _ETCH_IDS = ("GRAV-01", "GRAV-02", "BAIN-FE3", "ETCH-L2")
 _MASK_IDS = ("MASK-01", "MASK-02", "UV-MASK-A", "VERNIS-L1")
 
-# Modulateurs d'urgence réalistes (liés à l'impact ligne : arrêt immédiat vs reprise mineure)
-_URGENCY_TAILS_FR: dict[str, tuple[str, ...]] = {
-    "critical": (
-        "Arrêt ligne immédiat, lot bloqué !",
-        "URG : machine stoppée, intervention immédiate requise.",
-        "Sécurité / rebut massif, arrêt d'urgence déclenché.",
-    ),
-    "high": (
-        "Défaut récurrent en série, intervention rapide demandée.",
-        "Taux de rebut en hausse sur plusieurs cartes, priorité haute.",
-        "Blocage partiel du lot, besoin technicien rapidement.",
-    ),
-    "medium": (
-        "Dérive modérée constatée, à planifier en maint préventive.",
-        "Reprise nécessaire sur quelques pcs, production maintenue.",
-        "Anomalie intermittente, surveillance renforcée demandée.",
-    ),
-    "low": (
-        "Contrôle de routine terminé, RAS.",
-        "Aucune action urgente, simple suivi de poste.",
-        "Observation mineure notée pour le prochain entretien.",
-    ),
+# Formulations d'urgence STRICTEMENT DISJOINTES par split (`train`, `val`, `test`)
+# pour empêcher tout raccourci lexical (shortcut learning) sur la cible `urgency`.
+_URGENCY_TAILS_BY_SPLIT: dict[str, dict[str, dict[str, tuple[str, ...]]]] = {
+    "train": {
+        "fr": {
+            "critical": (
+                "Arrêt ligne immédiat, lot bloqué !",
+                "URG : machine stoppée, intervention immédiate requise.",
+                "Mise à l'arrêt d'urgence déclenchée pour sécurité.",
+            ),
+            "high": (
+                "Défaut récurrent en série, intervention rapide demandée.",
+                "Taux de rebut en hausse sur plusieurs cartes, priorité haute.",
+                "Rejets répétés sur le lot, besoin technicien rapidement.",
+            ),
+            "medium": (
+                "Dérive modérée constatée, à planifier en maint préventive.",
+                "Reprise nécessaire sur quelques pcs, production maintenue.",
+                "Anomalie intermittente, surveillance renforcée demandée.",
+            ),
+            "low": (
+                "Contrôle de routine terminé, RAS.",
+                "Aucune action urgente, simple suivi de poste.",
+                "Observation mineure notée pour le prochain entretien.",
+            ),
+        },
+        "en": {
+            "critical": (
+                "Immediate line stop, batch quarantined!",
+                "CRITICAL: equipment halted, urgent intervention required.",
+                "Severe yield loss, emergency shutdown triggered.",
+            ),
+            "high": (
+                "Recurring defect across multiple boards, fast action needed.",
+                "Scrap rate rising on batch, high priority ticket.",
+                "Repeated rejects detected, technician requested soon.",
+            ),
+            "medium": (
+                "Moderate drift observed, schedule preventive maintenance.",
+                "Minor rework needed on a few pcs, line still running.",
+                "Intermittent issue logged for next scheduled check.",
+            ),
+            "low": (
+                "Routine inspection passed, no action required.",
+                "Normal operation confirmed, shift log entry only.",
+                "Minor note recorded for standard handover.",
+            ),
+        },
+    },
+    "val": {
+        "fr": {
+            "critical": (
+                "Production suspendue sur-le-champ, quarantaine totale du lot.",
+                "Coupure d'urgence activée, dépannage exigé tout de suite.",
+            ),
+            "high": (
+                "Plusieurs cartes non conformes d'affilée, action rapide souhaitée.",
+                "Anomalie fréquente sur cette série, traitement prioritaire.",
+            ),
+            "medium": (
+                "Écart léger observé, réglage programmé à la prochaine pause.",
+                "Défaut ponctuel isolé, fabrication poursuivie sous contrôle.",
+            ),
+            "low": (
+                "Vérification standard validée, fonctionnement nominal.",
+                "Note d'exploitation ordinaire, rien à signaler.",
+            ),
+        },
+        "en": {
+            "critical": (
+                "Production suspended immediately, entire lot held for safety.",
+                "Emergency cut-off activated, engineer needed right away.",
+            ),
+            "high": (
+                "Consecutive failed boards observed, prompt repair requested.",
+                "Frequent non-conformance on this run, elevated priority.",
+            ),
+            "medium": (
+                "Slight parameter drift noted, plan adjustment next changeover.",
+                "Isolated occurrence logged, output continues under watch.",
+            ),
+            "low": (
+                "Standard verification cleared, nominal station status.",
+                "Regular operational note, nothing abnormal to escalate.",
+            ),
+        },
+    },
+    "test": {
+        "fr": {
+            "critical": (
+                "Ligne immobilisée instantanément, blocage qualité niveau 1 !",
+                "Incident majeur : station mise hors service jusqu'à réparation.",
+            ),
+            "high": (
+                "Série de non-conformités en cours, support maintenance vite requis.",
+                "Multiplication des rejets sur la chaîne, correction urgente sans arrêt total.",
+            ),
+            "medium": (
+                "Variation modérée à corriger lors du prochain entretien planifié.",
+                "Problème occasionnel tolérable, vigilance opérateur activée.",
+            ),
+            "low": (
+                "Passage conforme, simple trace dans le journal d'équipe.",
+                "État satisfaisant, aucune intervention nécessaire.",
+            ),
+        },
+        "en": {
+            "critical": (
+                "Line immobilized instantly, level-1 quality containment active!",
+                "Major incident: unit taken offline until fully repaired.",
+            ),
+            "high": (
+                "Ongoing streak of defects, rapid maintenance support needed.",
+                "Rising rejects along the line, quick fix requested without full stop.",
+            ),
+            "medium": (
+                "Manageable deviation to address during upcoming service window.",
+                "Occasional hiccup acceptable for now, operator monitoring active.",
+            ),
+            "low": (
+                "All checks green, logged strictly for shift traceability.",
+                "Satisfactory condition, no maintenance follow-up needed.",
+            ),
+        },
+    },
 }
 
-_URGENCY_TAILS_EN: dict[str, tuple[str, ...]] = {
-    "critical": (
-        "Immediate line stop, batch quarantined!",
-        "CRITICAL: equipment halted, urgent intervention required.",
-        "Severe yield loss, emergency shutdown triggered.",
-    ),
-    "high": (
-        "Recurring defect across multiple boards, fast action needed.",
-        "Scrap rate rising on batch, high priority ticket.",
-        "Repeated rejects detected, technician requested soon.",
-    ),
-    "medium": (
-        "Moderate drift observed, schedule preventive maintenance.",
-        "Minor rework needed on a few pcs, line still running.",
-        "Intermittent issue logged for next scheduled check.",
-    ),
-    "low": (
-        "Routine inspection passed, no action required.",
-        "Normal operation confirmed, shift log entry only.",
-        "Minor note recorded for standard handover.",
-    ),
-}
-
-# 6 familles de formulation distinctes par mode de défaillance (42 groupes au total).
-# Chaque famille possède sa propre structure de phrase et son propre vocabulaire :
-# en les gardant séparées entre train / val / test, on teste la vraie généralisation.
+# 6 familles distinctes par `failure_mode` (EXACTEMENT 3 FR + 3 EN = 42 groupes).
+# Chaque template est un tuple `(template_text, true_subsystem)` garantissant une
+# cohérence 100 % entre le texte du ticket et l'étiquette `subsystem`.
 _GROUP_SPECS: list[dict[str, Any]] = [
-    # --- 1. missing_hole_drilling ---
+    # --- 1. missing_hole_drilling (3 FR + 3 EN) ---
     {
         "group_id": "drill_fr_foret",
         "failure_mode": "missing_hole_drilling",
-        "subsystems": ("cnc_drilling", "cnc_drilling", "aoi_inspection"),
         "urgencies": ("critical", "high", "medium"),
         "lang": "fr",
         "templates": (
-            "Foret cassé sur {cnc} ({line}, {lot}) : plusieurs trous manquants sur les PCB. {tail}",
-            "Rupture de mèche détectée sur {cnc} pendant {shift}, perçage incomplet sur {lot}. {tail}",
-            "Usure foret {cnc} ({line}) provoquant absence de via sur les cartes du {lot}. {tail}",
+            ("Foret cassé sur {cnc} ({line}, {lot}) : plusieurs trous manquants sur les PCB. {tail}", "cnc_drilling"),
+            ("Rupture de mèche détectée sur {cnc} pendant {shift}, perçage incomplet sur {lot}. {tail}", "cnc_drilling"),
+            ("Usure foret {cnc} ({line}) provoquant absence de via sur les cartes du {lot}. {tail}", "cnc_drilling"),
         ),
     },
     {
         "group_id": "drill_fr_broche",
         "failure_mode": "missing_hole_drilling",
-        "subsystems": ("cnc_drilling", "general_pcb_line"),
         "urgencies": ("high", "critical", "medium"),
         "lang": "fr",
         "templates": (
-            "Décalage broche sur {cnc} ({shift}) : trous non percés sur le bord de carte ({lot}). {tail}",
-            "Pb mécanique tête de perçage {cnc} ({line}), cycle percage sauté sur plusieurs pcs. {tail}",
-            "Op signale vibration anormale broche {cnc} ({lot}) avec trous absents au ctrl. {tail}",
+            ("Décalage broche sur {cnc} ({shift}) : trous non percés sur le bord de carte ({lot}). {tail}", "cnc_drilling"),
+            ("Pb mécanique tête de perçage {cnc} ({line}), cycle perçage sauté sur plusieurs pcs. {tail}", "cnc_drilling"),
+            ("Alarme caméra {aoi} ({line}) : 6 trous manquants détectés au contrôle optique sur {lot}. {tail}", "aoi_inspection"),
         ),
     },
     {
         "group_id": "drill_fr_abbrev",
         "failure_mode": "missing_hole_drilling",
-        "subsystems": ("cnc_drilling", "aoi_inspection"),
         "urgencies": ("critical", "high", "medium"),
         "lang": "fr",
         "templates": (
-            "Def perçage repéré par {aoi} sur {line} : trous manquants provenant de {cnc} ({lot}). {tail}",
-            "Vérif post-perçage {cnc} : chgt foret requis, 4 trous absents sur {lot}. {tail}",
-            "Err programme perçage {cnc} ({shift}) : pastilles non percées sur {line}. {tail}",
+            ("Def perçage repéré par caméra {aoi} sur {line} : trous manquants sur {lot}. {tail}", "aoi_inspection"),
+            ("Vérif post-perçage {cnc} : chgt foret requis, 4 trous absents sur {lot}. {tail}", "cnc_drilling"),
+            ("Err programme perçage {cnc} ({shift}) : pastilles non percées sur {line}. {tail}", "cnc_drilling"),
         ),
     },
     {
         "group_id": "drill_en_bit",
         "failure_mode": "missing_hole_drilling",
-        "subsystems": ("cnc_drilling", "aoi_inspection"),
         "urgencies": ("critical", "high", "medium"),
         "lang": "en",
         "templates": (
-            "Broken drill bit on {cnc} ({line}, {lot}): missing holes flagged on multiple PCBs. {tail}",
-            "Spindle tool wear on {cnc} during {shift} caused un-drilled vias on {lot}. {tail}",
-            "Missing hole defects found after {cnc} drilling pass on {line} ({lot}). {tail}",
+            ("Broken drill bit on {cnc} ({line}, {lot}): missing holes on multiple PCBs. {tail}", "cnc_drilling"),
+            ("Spindle tool wear on {cnc} during {shift} caused un-drilled vias on {lot}. {tail}", "cnc_drilling"),
+            ("Missing hole defects flagged by optical station {aoi} on {line} ({lot}). {tail}", "aoi_inspection"),
         ),
     },
     {
         "group_id": "drill_en_spindle",
         "failure_mode": "missing_hole_drilling",
-        "subsystems": ("cnc_drilling", "general_pcb_line"),
         "urgencies": ("high", "medium", "critical"),
         "lang": "en",
         "templates": (
-            "CNC spindle Z-axis slip on {cnc} ({shift}): skipped drilling coordinates on {lot}. {tail}",
-            "Operator reported missing mounting holes from {cnc} ({line}) during insp. {tail}",
-            "Drill head feed fault on {cnc} ({lot}), incomplete via matrix detected. {tail}",
+            ("CNC spindle Z-axis slip on {cnc} ({shift}): skipped drilling coordinates on {lot}. {tail}", "cnc_drilling"),
+            ("Operator reported missing mounting holes from {cnc} ({line}) during insp. {tail}", "cnc_drilling"),
+            ("Drill head feed fault on {cnc} ({lot}), incomplete via matrix on boards. {tail}", "cnc_drilling"),
         ),
     },
     {
-        "group_id": "drill_mixed_aoi",
+        "group_id": "drill_en_aoi",
         "failure_mode": "missing_hole_drilling",
-        "subsystems": ("cnc_drilling", "aoi_inspection"),
         "urgencies": ("high", "critical", "medium"),
-        "lang": "fr",
+        "lang": "en",
         "templates": (
-            "Alarme {aoi} : missing hole détecté en série après passage {cnc} sur {line} ({lot}). {tail}",
-            "Rejet {aoi} ({shift}) pour absence de perçage sur connecteur, origine {cnc}. {tail}",
-            "Contrôle {lot} ({line}) : 6 cartes sans trou de fixation suite dérive {cnc}. {tail}",
+            ("Optical alarm on {aoi}: missing hole pattern rejected on {line} ({lot}). {tail}", "aoi_inspection"),
+            ("Drill tool magazine jam on {cnc} ({shift}) left connector holes un-drilled ({lot}). {tail}", "cnc_drilling"),
+            ("Insp camera {aoi} caught missing via matrix across 5 boards on {line}. {tail}", "aoi_inspection"),
         ),
     },
-    # --- 2. copper_etching_defect ---
+    # --- 2. copper_etching_defect (3 FR + 3 EN) ---
     {
         "group_id": "etch_fr_bain",
         "failure_mode": "copper_etching_defect",
-        "subsystems": ("etching_line", "etching_line", "aoi_inspection"),
         "urgencies": ("high", "medium", "critical"),
         "lang": "fr",
         "templates": (
-            "Bain de gravure {etch} sous-concentré ({line}, {lot}) : résidus de cuivre parasite entre pistes. {tail}",
-            "Sur-gravure chimique sur {etch} ({shift}) provoquant des morsures de souris sur {lot}. {tail}",
-            "Dérive pression buses {etch} ({line}) : éperons de cuivre visibles sur les pistes fines. {tail}",
+            ("Bain de gravure {etch} sous-concentré ({line}, {lot}) : résidus de cuivre parasite entre pistes. {tail}", "etching_line"),
+            ("Sur-gravure chimique sur {etch} ({shift}) provoquant des morsures de souris sur {lot}. {tail}", "etching_line"),
+            ("Dérive pression buses {etch} ({line}) : éperons de cuivre visibles sur les pistes fines. {tail}", "etching_line"),
         ),
     },
     {
         "group_id": "etch_fr_pistes",
         "failure_mode": "copper_etching_defect",
-        "subsystems": ("etching_line", "aoi_inspection"),
         "urgencies": ("medium", "high", "critical"),
         "lang": "fr",
         "templates": (
-            "Défaut bord de piste (mouse bite) relevé en sortie {etch} sur {lot} ({shift}). {tail}",
-            "Excès de cuivre non gravé (spurious copper) détecté par {aoi} après {etch} ({line}). {tail}",
-            "Bavures métalliques / éperons sur bus de données, origine ligne gravure {etch} ({lot}). {tail}",
+            ("Défaut bord de piste (mouse bite) relevé en sortie gravure {etch} sur {lot} ({shift}). {tail}", "etching_line"),
+            ("Excès de cuivre non gravé (spurious copper) détecté au ctrl optique {aoi} sur {line}. {tail}", "aoi_inspection"),
+            ("Bavures métalliques / éperons sur bus de données, ligne gravure {etch} ({lot}). {tail}", "etching_line"),
         ),
     },
     {
         "group_id": "etch_fr_abbrev",
         "failure_mode": "copper_etching_defect",
-        "subsystems": ("etching_line", "general_pcb_line"),
         "urgencies": ("high", "medium", "critical"),
         "lang": "fr",
         "templates": (
-            "Pb gravure chimique {etch} ({line}) : def cuivre parasite signalé par op sur {lot}. {tail}",
-            "Vérif {etch} ({shift}) : vitesse convoyeur trop lente, morsure bord piste sur pcs {lot}. {tail}",
-            "Ctrl qualité sortie {etch} : présence d'éperons cuivre sur zone alimentation ({line}). {tail}",
+            ("Pb gravure chimique {etch} ({line}) : def cuivre parasite signalé par op sur {lot}. {tail}", "etching_line"),
+            ("Vérif {etch} ({shift}) : vitesse convoyeur bain trop lente, morsure piste sur pcs {lot}. {tail}", "etching_line"),
+            ("Alerte caméra {aoi} ({line}) : présence d'éperons cuivre et bavures sur {lot}. {tail}", "aoi_inspection"),
         ),
     },
     {
         "group_id": "etch_en_chem",
         "failure_mode": "copper_etching_defect",
-        "subsystems": ("etching_line", "aoi_inspection"),
         "urgencies": ("high", "medium", "critical"),
         "lang": "en",
         "templates": (
-            "Etching tank {etch} chemistry drift on {line} ({lot}): spurious copper islands left on board. {tail}",
-            "Over-etching on {etch} during {shift} created mouse bites along signal traces ({lot}). {tail}",
-            "Nozzle clogging on {etch} ({line}) causing copper spurs across fine-pitch pads. {tail}",
+            ("Etching tank {etch} chemistry drift on {line} ({lot}): spurious copper islands left on board. {tail}", "etching_line"),
+            ("Over-etching on {etch} during {shift} created mouse bites along signal traces ({lot}). {tail}", "etching_line"),
+            ("Nozzle clogging on {etch} ({line}) causing copper spurs across fine-pitch pads. {tail}", "etching_line"),
         ),
     },
     {
         "group_id": "etch_en_traces",
         "failure_mode": "copper_etching_defect",
-        "subsystems": ("etching_line", "aoi_inspection"),
         "urgencies": ("medium", "high", "critical"),
         "lang": "en",
         "templates": (
-            "AOI {aoi} flagged irregular trace edges and copper spurs from {etch} ({lot}). {tail}",
-            "Residual copper specks found after {etch} bath on {line} ({shift}). {tail}",
-            "Trace narrowing and edge bites observed on {lot}, suspected {etch} spray imbalance. {tail}",
+            ("AOI station {aoi} flagged irregular trace edges and copper spurs on {lot} ({line}). {tail}", "aoi_inspection"),
+            ("Residual copper specks found after {etch} chemical bath on {line} ({shift}). {tail}", "etching_line"),
+            ("Trace narrowing and edge bites observed on {lot}, {etch} spray imbalance confirmed. {tail}", "etching_line"),
         ),
     },
     {
-        "group_id": "etch_mixed_quality",
+        "group_id": "etch_en_rinse",
         "failure_mode": "copper_etching_defect",
-        "subsystems": ("etching_line", "aoi_inspection"),
         "urgencies": ("high", "medium", "critical"),
-        "lang": "fr",
+        "lang": "en",
         "templates": (
-            "Alerte {aoi} sur {line} : spurious copper et bavures gravure repérés sur {lot} ({etch}). {tail}",
-            "Sortie {etch} ({shift}) : pistes rongées type mouse bite sur 8 cartes du {lot}. {tail}",
-            "Anomalie rinçage après gravure {etch} ({line}) laissant des dépôts de cuivre parasites. {tail}",
+            ("Poor chemical rinse in {etch} ({line}) left spurious copper residue on {lot}. {tail}", "etching_line"),
+            ("Camera {aoi} ({shift}) rejected 8 boards for mouse bite copper notches on {lot}. {tail}", "aoi_inspection"),
+            ("Etch rate instability on {etch} ({line}) generating metallic spurs along power traces. {tail}", "etching_line"),
         ),
     },
-    # --- 3. short_circuit ---
+    # --- 3. short_circuit (3 FR + 3 EN) ---
     {
         "group_id": "short_fr_pont",
         "failure_mode": "short_circuit",
-        "subsystems": ("reflow_oven", "etching_line", "aoi_inspection"),
-        "urgencies": ("critical", "high", "high"),
+        "urgencies": ("critical", "high", "medium"),
         "lang": "fr",
         "templates": (
-            "Court-circuit franc détecté sur {line} ({lot}) : pont de soudure entre broches après {oven}. {tail}",
-            "Pont de cuivre reliant deux pistes adjacentes en sortie {etch} ({shift}), test continuité KO. {tail}",
-            "CC repéré par {aoi} sur connecteur principal ({lot}, {line}), risque destruction carte. {tail}",
+            ("Court-circuit franc sur {line} ({lot}) : pont de soudure entre broches en sortie four {oven}. {tail}", "reflow_oven"),
+            ("Pont de cuivre reliant deux pistes adjacentes en sortie gravure {etch} ({shift}), CC franc. {tail}", "etching_line"),
+            ("CC repéré par station optique {aoi} sur connecteur principal ({lot}, {line}). {tail}", "aoi_inspection"),
         ),
     },
     {
         "group_id": "short_fr_elec",
         "failure_mode": "short_circuit",
-        "subsystems": ("etching_line", "solder_mask", "reflow_oven"),
         "urgencies": ("critical", "high", "medium"),
         "lang": "fr",
         "templates": (
-            "Test électrique en défaut : court-circuit entre rail 5V et masse sur {lot} ({line}). {tail}",
-            "Défaut vernis {mask} ayant laissé passer un pont d'étain créant un CC ({shift}). {tail}",
-            "Bavure métallique provoquant un court-circuit sur les pistes d'horloge ({etch}, {lot}). {tail}",
+            ("Défaut vernis épargne {mask} ayant laissé un pont d'étain créant un court-circuit ({shift}). {tail}", "solder_mask"),
+            ("Bavure gravure {etch} provoquant un court-circuit entre rail 5V et masse sur {lot}. {tail}", "etching_line"),
+            ("Pont de soudure en sortie refusion {oven} ({line}) : CC entre deux broches QFN. {tail}", "reflow_oven"),
         ),
     },
     {
         "group_id": "short_fr_abbrev",
         "failure_mode": "short_circuit",
-        "subsystems": ("aoi_inspection", "reflow_oven", "etching_line"),
-        "urgencies": ("critical", "high"),
+        "urgencies": ("critical", "high", "medium"),
         "lang": "fr",
         "templates": (
-            "URG CC détecté en série sur {line} ({lot}) après {oven}, op demande arrêt. {tail}",
-            "Pb court-circuit sur QFN sortie {oven} ({shift}), vérif {aoi} confirme pont soudure. {tail}",
-            "Def CC récurrent sur {lot} ({etch}) : deux pistes collées sur couche supérieure. {tail}",
+            ("URG CC détecté en sortie four {oven} ({line}, {lot}) : pont soudure sur CI. {tail}", "reflow_oven"),
+            ("Pb court-circuit signalé par caméra {aoi} ({shift}) : deux pads collés sur {lot}. {tail}", "aoi_inspection"),
+            ("Def CC récurrent sur bain {etch} ({lot}) : pistes collées sur couche supérieure. {tail}", "etching_line"),
         ),
     },
     {
         "group_id": "short_en_bridge",
         "failure_mode": "short_circuit",
-        "subsystems": ("reflow_oven", "aoi_inspection", "etching_line"),
-        "urgencies": ("critical", "high"),
+        "urgencies": ("critical", "high", "medium"),
         "lang": "en",
         "templates": (
-            "Solder bridge causing short circuit between IC pins after {oven} on {line} ({lot}). {tail}",
-            "Electrical test failed: dead short between power and ground rails on {lot} ({shift}). {tail}",
-            "Copper bridge shorting adjacent traces flagged by {aoi} after {etch} ({line}). {tail}",
+            ("Solder bridge causing short circuit between IC pins after reflow {oven} on {line} ({lot}). {tail}", "reflow_oven"),
+            ("Copper bridge shorting adjacent traces after etching bath {etch} on {line} ({shift}). {tail}", "etching_line"),
+            ("Optical check {aoi} caught dead short between power and ground pads on {lot}. {tail}", "aoi_inspection"),
         ),
     },
     {
         "group_id": "short_en_mask",
         "failure_mode": "short_circuit",
-        "subsystems": ("solder_mask", "reflow_oven", "general_pcb_line"),
         "urgencies": ("critical", "high", "medium"),
         "lang": "en",
         "templates": (
-            "Missing solder dam from {mask} resulted in pad-to-pad short during {oven} pass ({lot}). {tail}",
-            "Short circuit alarms spiking on {line} ({shift}) across fine-pitch BGA pads. {tail}",
-            "Bridged leads detected at {aoi} station on {lot}, suspected excess paste before {oven}. {tail}",
+            ("Missing solder dam on {mask} caused pad-to-pad short circuit on {lot} ({line}). {tail}", "solder_mask"),
+            ("Reflow soldering on {oven} ({shift}) created bridged leads and shorts across BGA pads. {tail}", "reflow_oven"),
+            ("Short circuit alarms spiking at {aoi} inspection station on {lot} ({line}). {tail}", "aoi_inspection"),
         ),
     },
     {
-        "group_id": "short_mixed_test",
+        "group_id": "short_en_test",
         "failure_mode": "short_circuit",
-        "subsystems": ("aoi_inspection", "etching_line", "reflow_oven"),
-        "urgencies": ("critical", "high"),
-        "lang": "fr",
+        "urgencies": ("critical", "high", "medium"),
+        "lang": "en",
         "templates": (
-            "Banc de test signale short circuit sur {lot} ({line}) : pont métallique visible sous {aoi}. {tail}",
-            "Rejet critique {aoi} ({shift}) : court-circuit franc sortie {oven} sur 5 cartes. {tail}",
-            "Alerte CC couche externe ({etch}, {lot}) : liaison parasite entre deux signaux. {tail}",
+            ("Incomplete copper removal in {etch} ({lot}) created short circuit on outer layer. {tail}", "etching_line"),
+            ("Solder mask void from {mask} ({shift}) allowed tin bridge and short on {line}. {tail}", "solder_mask"),
+            ("Reflow oven {oven} excess wetting produced electrical short on 5 boards ({lot}). {tail}", "reflow_oven"),
         ),
     },
-    # --- 4. open_circuit ---
+    # --- 4. open_circuit (3 FR + 3 EN) ---
     {
         "group_id": "open_fr_piste",
         "failure_mode": "open_circuit",
-        "subsystems": ("etching_line", "aoi_inspection", "reflow_oven"),
         "urgencies": ("high", "critical", "medium"),
         "lang": "fr",
         "templates": (
-            "Piste coupée détectée par {aoi} sur {line} ({lot}) : circuit ouvert après passage {etch}. {tail}",
-            "Rupture de continuité électrique sur piste fine ({shift}, {lot}), signal interrompu. {tail}",
-            "CO repéré au test sonde volante sur {line} : micro-fissure piste cuivre ({etch}). {tail}",
+            ("Piste coupée après gravure {etch} sur {line} ({lot}) : circuit ouvert sur piste fine. {tail}", "etching_line"),
+            ("Caméra {aoi} détecte une rupture de continuité / piste interrompue ({shift}, {lot}). {tail}", "aoi_inspection"),
+            ("CO repéré après bain {etch} sur {line} : micro-fissure coupant la piste cuivre. {tail}", "etching_line"),
         ),
     },
     {
         "group_id": "open_fr_soudure",
         "failure_mode": "open_circuit",
-        "subsystems": ("reflow_oven", "cnc_drilling", "general_pcb_line"),
         "urgencies": ("high", "medium", "critical"),
         "lang": "fr",
         "templates": (
-            "Soudure sèche en sortie {oven} ({lot}) créant un circuit ouvert sur patte composant. {tail}",
-            "Via métallisé fissuré après perçage {cnc} ({shift}) : perte de continuité entre couches. {tail}",
-            "Défaut continuité ouvert constaté sur {line} ({lot}), composant non connecté au pad. {tail}",
+            ("Soudure sèche en sortie four {oven} ({lot}) créant un circuit ouvert sur patte composant. {tail}", "reflow_oven"),
+            ("Via métallisé fissuré après perçage {cnc} ({shift}) : perte de continuité entre couches. {tail}", "cnc_drilling"),
+            ("Soudure froide après refusion {oven} ({line}, {lot}) : composant ouvert non connecté au pad. {tail}", "reflow_oven"),
         ),
     },
     {
         "group_id": "open_fr_abbrev",
         "failure_mode": "open_circuit",
-        "subsystems": ("etching_line", "aoi_inspection"),
         "urgencies": ("high", "critical", "medium"),
         "lang": "fr",
         "templates": (
-            "Def CO détecté par {aoi} sur {lot} ({line}) : piste interrompue suite sur-gravure {etch}. {tail}",
-            "Pb circuit ouvert signalé par op ({shift}) : résistance infinie entre bornes J1 et U3. {tail}",
-            "Vérif électrique KO ({lot}) : plusieurs CO sur bus d'adresse après {etch}. {tail}",
+            ("Def CO détecté par station optique {aoi} sur {lot} ({line}) : piste interrompue. {tail}", "aoi_inspection"),
+            ("Pb circuit ouvert en sortie gravure {etch} ({shift}) : résistance infinie entre J1 et U3. {tail}", "etching_line"),
+            ("Via ouvert après perçage {cnc} ({lot}) : continuité rompue sur bus d'adresse. {tail}", "cnc_drilling"),
         ),
     },
     {
         "group_id": "open_en_trace",
         "failure_mode": "open_circuit",
-        "subsystems": ("etching_line", "aoi_inspection"),
         "urgencies": ("high", "critical", "medium"),
         "lang": "en",
         "templates": (
-            "Open circuit detected on {line} ({lot}): broken copper trace after {etch} stage. {tail}",
-            "Continuity test failed with open trace on signal bus during {shift} ({lot}). {tail}",
-            "Micro-crack interrupting trace path flagged by {aoi} on {line} ({lot}). {tail}",
+            ("Open circuit on {line} ({lot}): broken copper trace after {etch} etching stage. {tail}", "etching_line"),
+            ("Micro-crack interrupting signal trace flagged by optical camera {aoi} on {line} ({lot}). {tail}", "aoi_inspection"),
+            ("Over-etch in {etch} during {shift} caused open trace on signal bus ({lot}). {tail}", "etching_line"),
         ),
     },
     {
         "group_id": "open_en_joint",
         "failure_mode": "open_circuit",
-        "subsystems": ("reflow_oven", "cnc_drilling", "general_pcb_line"),
         "urgencies": ("high", "medium", "critical"),
         "lang": "en",
         "templates": (
-            "Cold solder joint after {oven} ({lot}) left component pin electrically open. {tail}",
-            "Barrel crack in plated through-hole from {cnc} ({shift}) caused open net on {line}. {tail}",
-            "Missing trace continuity reported at flying probe test on {lot}, suspected {etch} over-etch. {tail}",
+            ("Cold solder joint after reflow {oven} ({lot}) left component pin electrically open. {tail}", "reflow_oven"),
+            ("Barrel crack in plated hole from {cnc} ({shift}) caused open circuit between layers. {tail}", "cnc_drilling"),
+            ("Insufficient reflow wetting in {oven} ({line}) left open connection on resistor pad. {tail}", "reflow_oven"),
         ),
     },
     {
-        "group_id": "open_mixed_probe",
+        "group_id": "open_en_probe",
         "failure_mode": "open_circuit",
-        "subsystems": ("aoi_inspection", "etching_line", "reflow_oven"),
         "urgencies": ("high", "medium", "critical"),
-        "lang": "fr",
+        "lang": "en",
         "templates": (
-            "Alarme {aoi} ({line}) : open circuit sur piste horloge après {etch} ({lot}). {tail}",
-            "Test continuité ({shift}) révèle un CO net sur 4 cartes sorties de {oven}. {tail}",
-            "Piste sectionnée repérée sur {lot} ({line}) : pas de continuité entre U2 et R14. {tail}",
+            ("AOI camera {aoi} ({line}) flagged severed clock trace and open circuit on {lot}. {tail}", "aoi_inspection"),
+            ("Open net found on 4 boards exiting reflow {oven} ({shift}) due to non-wetting pad. {tail}", "reflow_oven"),
+            ("Drilling misalignment on {cnc} ({lot}) cut inner pad ring causing open circuit. {tail}", "cnc_drilling"),
         ),
     },
-    # --- 5. thermal_reflow_fault ---
+    # --- 5. thermal_reflow_fault (3 FR + 3 EN) ---
     {
         "group_id": "reflow_fr_surchauffe",
         "failure_mode": "thermal_reflow_fault",
-        "subsystems": ("reflow_oven", "reflow_oven", "general_pcb_line"),
         "urgencies": ("critical", "high", "medium"),
         "lang": "fr",
         "templates": (
-            "Surchauffe zone 4 sur {oven} ({line}, {lot}) : temp à 285°C, risque délaminage PCB ! {tail}",
-            "Pic de température anormal sur {oven} pendant {shift}, cartes brunies sur {lot}. {tail}",
-            "Alarme thermocouple zone pic {oven} ({line}) : profil thermique hors spécification. {tail}",
+            ("Surchauffe zone 4 sur four {oven} ({line}, {lot}) : temp à 285°C, risque délaminage PCB ! {tail}", "reflow_oven"),
+            ("Pic de température anormal sur {oven} pendant {shift}, cartes brunies sur {lot}. {tail}", "reflow_oven"),
+            ("Alarme thermocouple zone pic {oven} ({line}) : profil thermique hors spécification. {tail}", "reflow_oven"),
         ),
     },
     {
         "group_id": "reflow_fr_profil",
         "failure_mode": "thermal_reflow_fault",
-        "subsystems": ("reflow_oven", "general_pcb_line"),
         "urgencies": ("medium", "high", "critical"),
         "lang": "fr",
         "templates": (
-            "Dérive lente de temp zone préchauffage sur {oven} ({shift}), rampe thermique trop faible. {tail}",
-            "Ventilateur convection bruyant sur {oven} ({line}, {lot}), refroidissement irrégulier. {tail}",
-            "Écart de 15°C entre consigne et mesure sur {oven} ({lot}), recalibration profil requise. {tail}",
+            ("Dérive lente de temp zone préchauffage sur four {oven} ({shift}), rampe thermique trop faible. {tail}", "reflow_oven"),
+            ("Ventilateur convection bruyant sur {oven} ({line}, {lot}), refroidissement irrégulier. {tail}", "reflow_oven"),
+            ("Écart de 15°C entre consigne et mesure sur four {oven} ({lot}), recalibration requise. {tail}", "reflow_oven"),
         ),
     },
     {
         "group_id": "reflow_fr_abbrev",
         "failure_mode": "thermal_reflow_fault",
-        "subsystems": ("reflow_oven",),
         "urgencies": ("critical", "high", "medium"),
         "lang": "fr",
         "templates": (
-            "URG pb temp sur {oven} ({line}) : surchauffe détectée en zone 3 sur {lot}. {tail}",
-            "Vérif profil {oven} ({shift}) : err régulation PID, temp instable de +/- 18°C. {tail}",
-            "Maint demandée sur {oven} ({line}) : résistance chauffante zone 2 défaillante ({lot}). {tail}",
+            ("URG pb temp sur four {oven} ({line}) : surchauffe détectée en zone 3 sur {lot}. {tail}", "reflow_oven"),
+            ("Vérif profil {oven} ({shift}) : err régulation PID, temp instable de +/- 18°C. {tail}", "reflow_oven"),
+            ("Maint demandée sur {oven} ({line}) : résistance chauffante zone 2 défaillante ({lot}). {tail}", "reflow_oven"),
         ),
     },
     {
         "group_id": "reflow_en_spike",
         "failure_mode": "thermal_reflow_fault",
-        "subsystems": ("reflow_oven", "general_pcb_line"),
         "urgencies": ("critical", "high", "medium"),
         "lang": "en",
         "templates": (
-            "Thermal spike in peak zone of {oven} ({line}, {lot}): temp exceeded 275C, boards scorched. {tail}",
-            "Reflow profile out of tolerance on {oven} during {shift}, cooling fan speed dropped. {tail}",
-            "Heater zone 3 fault on {oven} ({line}): uneven reflow temperature across {lot}. {tail}",
+            ("Thermal spike in peak zone of {oven} ({line}, {lot}): temp exceeded 275C, boards scorched. {tail}", "reflow_oven"),
+            ("Reflow profile out of tolerance on {oven} during {shift}, cooling fan speed dropped. {tail}", "reflow_oven"),
+            ("Heater zone 3 fault on {oven} ({line}): uneven reflow temperature across {lot}. {tail}", "reflow_oven"),
         ),
     },
     {
         "group_id": "reflow_en_sensor",
         "failure_mode": "thermal_reflow_fault",
-        "subsystems": ("reflow_oven",),
         "urgencies": ("high", "medium", "critical"),
         "lang": "en",
         "templates": (
-            "Thermocouple reading drift on {oven} ({shift}): soak zone running 14C too cold on {lot}. {tail}",
-            "Over-temperature alarm triggered on {oven} ({line}), conveyor stopped automatically. {tail}",
-            "Nitrogen flow and temp oscillation logged on {oven} ({lot}), thermal profile unstable. {tail}",
+            ("Thermocouple reading drift on {oven} ({shift}): soak zone running 14C too cold on {lot}. {tail}", "reflow_oven"),
+            ("Over-temperature alarm triggered on reflow {oven} ({line}), heater bank shut down. {tail}", "reflow_oven"),
+            ("Nitrogen flow and temp oscillation logged on {oven} ({lot}), thermal profile unstable. {tail}", "reflow_oven"),
         ),
     },
     {
-        "group_id": "reflow_mixed_alarm",
+        "group_id": "reflow_en_heater",
         "failure_mode": "thermal_reflow_fault",
-        "subsystems": ("reflow_oven", "general_pcb_line"),
         "urgencies": ("critical", "high", "medium"),
-        "lang": "fr",
+        "lang": "en",
         "templates": (
-            "Alarme over-temp sur {oven} ({line}) pendant {shift} : zone refusion hors tolérance ({lot}). {tail}",
-            "Défaut chauffage {oven} ({lot}) : temp trop basse en zone soak, refusion incomplète. {tail}",
-            "Sonde thermique {oven} défectueuse sur {line}, dérive profil reflow constatée par op. {tail}",
+            ("Peak zone over-temp fault on {oven} ({line}) during {shift}: thermal curve out of spec. {tail}", "reflow_oven"),
+            ("Reflow soak zone under-heating on {oven} ({lot}), solder paste melting incomplete. {tail}", "reflow_oven"),
+            ("Faulty thermal probe inside {oven} ({line}) causing erratic oven temperature readings. {tail}", "reflow_oven"),
         ),
     },
-    # --- 6. solder_mask_or_optical_fault ---
+    # --- 6. solder_mask_or_optical_fault (3 FR + 3 EN) ---
     {
         "group_id": "mask_fr_vernis",
         "failure_mode": "solder_mask_or_optical_fault",
-        "subsystems": ("solder_mask", "solder_mask", "aoi_inspection"),
         "urgencies": ("medium", "high", "critical"),
         "lang": "fr",
         "templates": (
-            "Décollement du vernis épargne en sortie {mask} ({line}, {lot}) : bulles visibles sur la surface. {tail}",
-            "Décalage d'alignement du solder mask sur {mask} ({shift}), vernis déborde sur les pastilles. {tail}",
-            "Polymérisation UV insuffisante sur {mask} ({line}) : vernis collant et rayé sur {lot}. {tail}",
+            ("Décollement du vernis épargne en sortie {mask} ({line}, {lot}) : bulles visibles en surface. {tail}", "solder_mask"),
+            ("Décalage d'alignement du solder mask sur {mask} ({shift}), vernis déborde sur pastilles. {tail}", "solder_mask"),
+            ("Erreur calibration optique {aoi} ({line}) : fiduciaux mal reconnus en début de {lot}. {tail}", "aoi_inspection"),
         ),
     },
     {
         "group_id": "aoi_fr_optique",
         "failure_mode": "solder_mask_or_optical_fault",
-        "subsystems": ("aoi_inspection", "aoi_inspection", "general_pcb_line"),
         "urgencies": ("medium", "high", "low"),
         "lang": "fr",
         "templates": (
-            "Dérive éclairage LED sur caméra {aoi} ({line}, {lot}) : taux de faux rejets à 35%. {tail}",
-            "Objectif caméra {aoi} sale ou décalibré ({shift}), images floues sur {lot}. {tail}",
-            "Erreur calibration optique {aoi} ({line}) : fiduciaux mal reconnus en début de lot. {tail}",
+            ("Dérive éclairage LED sur caméra {aoi} ({line}, {lot}) : taux de faux rejets à 35%. {tail}", "aoi_inspection"),
+            ("Objectif caméra {aoi} sale ou décalibré ({shift}), images floues sur {lot}. {tail}", "aoi_inspection"),
+            ("Polymérisation UV insuffisante sur {mask} ({line}) : vernis collant et rayé sur {lot}. {tail}", "solder_mask"),
         ),
     },
     {
         "group_id": "mask_fr_abbrev",
         "failure_mode": "solder_mask_or_optical_fault",
-        "subsystems": ("solder_mask", "aoi_inspection"),
-        "urgencies": ("medium", "high"),
+        "urgencies": ("medium", "high", "critical"),
         "lang": "fr",
         "templates": (
-            "Pb alignement {mask} ({line}) : def vernis épargne sur pads BGA du {lot}. {tail}",
-            "Vérif {aoi} ({shift}) : éclairage annulaire clignotant, ctrl optique instable. {tail}",
-            "Err exposition UV sur {mask} ({lot}) : zones sans vernis protecteur sur face B. {tail}",
+            ("Pb alignement vernis {mask} ({line}) : def solder mask sur pads BGA du {lot}. {tail}", "solder_mask"),
+            ("Vérif caméra {aoi} ({shift}) : éclairage annulaire clignotant, ctrl optique instable. {tail}", "aoi_inspection"),
+            ("Err exposition UV sur {mask} ({lot}) : zones sans vernis protecteur sur face B. {tail}", "solder_mask"),
         ),
     },
     {
         "group_id": "mask_en_peeling",
         "failure_mode": "solder_mask_or_optical_fault",
-        "subsystems": ("solder_mask", "aoi_inspection"),
         "urgencies": ("medium", "high", "critical"),
         "lang": "en",
         "templates": (
-            "Solder mask peeling and blistering after {mask} curing on {line} ({lot}). {tail}",
-            "Mask registration offset on {mask} during {shift}: green mask encroaching onto copper pads. {tail}",
-            "UV exposure under-cure on {mask} ({lot}), solder resist flaking off during handling. {tail}",
+            ("Solder mask peeling and blistering after {mask} curing on {line} ({lot}). {tail}", "solder_mask"),
+            ("Mask registration offset on {mask} during {shift}: green mask encroaching onto pads. {tail}", "solder_mask"),
+            ("Fiducial alignment failure on {aoi} ({lot}), optical sensor lens dust suspected. {tail}", "aoi_inspection"),
         ),
     },
     {
         "group_id": "aoi_en_camera",
         "failure_mode": "solder_mask_or_optical_fault",
-        "subsystems": ("aoi_inspection", "general_pcb_line"),
         "urgencies": ("medium", "high", "low"),
         "lang": "en",
         "templates": (
-            "Camera focus drift on {aoi} ({line}, {lot}): blurred capture causing excessive false calls. {tail}",
-            "Ring-light intensity drop on {aoi} during {shift}, optical calibration needed. {tail}",
-            "Fiducial alignment failure on {aoi} ({lot}), sensor lens dust suspected. {tail}",
+            ("Camera focus drift on {aoi} ({line}, {lot}): blurred capture causing excessive false calls. {tail}", "aoi_inspection"),
+            ("Ring-light intensity drop on {aoi} during {shift}, optical calibration needed. {tail}", "aoi_inspection"),
+            ("UV exposure under-cure on {mask} ({lot}), solder resist flaking off during handling. {tail}", "solder_mask"),
         ),
     },
     {
-        "group_id": "mask_mixed_insp",
+        "group_id": "mask_en_coat",
         "failure_mode": "solder_mask_or_optical_fault",
-        "subsystems": ("solder_mask", "aoi_inspection"),
-        "urgencies": ("medium", "high"),
-        "lang": "fr",
+        "urgencies": ("medium", "high", "low"),
+        "lang": "en",
         "templates": (
-            "Inspection {aoi} signale défaut solder mask (bulles + décalage) issu de {mask} sur {lot}. {tail}",
-            "Caméra {aoi} ({shift}, {line}) surexposée : besoin recalibration éclairage et focus. {tail}",
-            "Vernis épargne trop fin sur {mask} ({lot}), couverture incomplète détectée au ctrl. {tail}",
+            ("Uneven solder resist coating thickness on {mask} ({line}, {lot}), bare copper patches exposed. {tail}", "solder_mask"),
+            ("Overexposed optical capture on {aoi} ({shift}): LED ring calibration required. {tail}", "aoi_inspection"),
+            ("Solder mask pinholes found after UV curing on {mask} ({lot}). {tail}", "solder_mask"),
         ),
     },
-    # --- 7. no_fault_routine (inclut des pièges à négation FR + EN !) ---
+    # --- 7. no_fault_routine (3 FR + 3 EN, avec pièges à négation !) ---
     {
         "group_id": "ok_fr_negation_cc",
         "failure_mode": "no_fault_routine",
-        "subsystems": ("aoi_inspection", "etching_line", "reflow_oven"),
         "urgencies": ("low",),
         "lang": "fr",
         "templates": (
-            "Vérif {aoi} sur {line} ({lot}) : pas de court-circuit ni de piste coupée, cartes conformes. {tail}",
-            "Contrôle post-gravure {etch} ({shift}) : aucun défaut cuivre, pas de CC détecté sur {lot}. {tail}",
-            "Relecture op sur {aoi} : fausse alerte, sans court-circuit et temp {oven} normale. {tail}",
+            ("Vérif caméra {aoi} sur {line} ({lot}) : pas de court-circuit ni de piste coupée, cartes conformes. {tail}", "aoi_inspection"),
+            ("Contrôle post-gravure {etch} ({shift}) : aucun défaut cuivre, pas de CC détecté sur {lot}. {tail}", "etching_line"),
+            ("Contrôle convoyeur général {line} ({shift}) : pas de surchauffe ni anomalie alimentation. {tail}", "general_pcb_line"),
         ),
     },
     {
         "group_id": "ok_fr_negation_drill",
         "failure_mode": "no_fault_routine",
-        "subsystems": ("cnc_drilling", "solder_mask", "general_pcb_line"),
         "urgencies": ("low",),
         "lang": "fr",
         "templates": (
-            "Ctrl {cnc} ({line}, {lot}) : pas de trou manquant, foret en bon état et perçage propre. {tail}",
-            "Vérif vernis {mask} ({shift}) : aucune bulle, pas de décalage sur {lot}, production conforme. {tail}",
-            "Passage ligne {line} ({lot}) : pas de pb signalé, aucun défaut mécanique ni électrique. {tail}",
+            ("Ctrl perçage {cnc} ({line}, {lot}) : pas de trou manquant, foret en bon état et propre. {tail}", "cnc_drilling"),
+            ("Vérif vernis {mask} ({shift}) : aucune bulle, pas de décalage sur {lot}, production conforme. {tail}", "solder_mask"),
+            ("Passage convoyeur général {line} ({lot}) : pas de pb signalé, aucun défaut mécanique. {tail}", "general_pcb_line"),
         ),
     },
     {
         "group_id": "ok_fr_routine",
         "failure_mode": "no_fault_routine",
-        "subsystems": ("general_pcb_line", "reflow_oven", "aoi_inspection"),
         "urgencies": ("low",),
         "lang": "fr",
         "templates": (
-            "Rapport de fin de {shift} ({line}) : production stable sur {lot}, rendement 99.6%. {tail}",
-            "Vérif quotidienne {oven} et {aoi} effectuée : paramètres conformes, succès du test. {tail}",
-            "Nettoyage préventif convoyeur {line} terminé ({shift}), ligne opérationnelle sans anomalie. {tail}",
+            ("Bilan général de fin de {shift} sur ligne {line} : convoyeur et alimentation stables, rendement 99.6%. {tail}", "general_pcb_line"),
+            ("Nettoyage préventif convoyeur général {line} terminé ({shift}), ligne opérationnelle sans anomalie. {tail}", "general_pcb_line"),
+            ("Audit ESD et propreté générale atelier {line} ({lot}) : succès complet, sans défaut. {tail}", "general_pcb_line"),
         ),
     },
     {
         "group_id": "ok_en_negation",
         "failure_mode": "no_fault_routine",
-        "subsystems": ("aoi_inspection", "etching_line", "cnc_drilling"),
         "urgencies": ("low",),
         "lang": "en",
         "templates": (
-            "Inspection on {aoi} ({line}, {lot}): no short circuit and no open circuit found, batch OK. {tail}",
-            "Manual check after {cnc} ({shift}): not a single missing hole on {lot}, false alarm cleared. {tail}",
-            "Post-{etch} audit on {line}: no copper defect, traces clean without spurs or mouse bites. {tail}",
+            ("Inspection on {aoi} ({line}, {lot}): no short circuit and no open circuit found, batch OK. {tail}", "aoi_inspection"),
+            ("Manual check after {cnc} ({shift}): not a single missing hole on {lot}, false alarm cleared. {tail}", "cnc_drilling"),
+            ("General workshop conveyor audit on {line} ({lot}): no copper defect and no power fault. {tail}", "general_pcb_line"),
         ),
     },
     {
         "group_id": "ok_en_routine",
         "failure_mode": "no_fault_routine",
-        "subsystems": ("general_pcb_line", "reflow_oven", "solder_mask"),
         "urgencies": ("low",),
         "lang": "en",
         "templates": (
-            "Shift handover ({shift}, {line}): {oven} thermal profile nominal on {lot}, zero rejects. {tail}",
-            "Routine check on {mask} ({line}): mask alignment within spec, no defect observed. {tail}",
-            "Daily preventive verification on {line} completed successfully, all stations healthy. {tail}",
+            ("General line handover ({shift}, {line}): conveyor and ESD checks nominal on {lot}, zero rejects. {tail}", "general_pcb_line"),
+            ("Routine check on solder mask {mask} ({line}): mask alignment within spec, no defect observed. {tail}", "solder_mask"),
+            ("Reflow oven {oven} ({shift}) verified: no thermal drift, temperature profile nominal. {tail}", "reflow_oven"),
         ),
     },
     {
-        "group_id": "ok_mixed_false_alarm",
+        "group_id": "ok_en_line_health",
         "failure_mode": "no_fault_routine",
-        "subsystems": ("aoi_inspection", "general_pcb_line", "reflow_oven"),
         "urgencies": ("low",),
-        "lang": "fr",
+        "lang": "en",
         "templates": (
-            "Faux positif {aoi} vérifié ({lot}) : pas de short, pas de CO, carte validée OK sur {line}. {tail}",
-            "Vérif {oven} ({shift}) : pas de surchauffe, temp stable à 245°C, aucune anomalie. {tail}",
-            "Audit qualité {line} ({lot}) : succès complet, sans défaut de perçage ni de gravure. {tail}",
+            ("Daily preventive check on general line conveyor {line} completed successfully, all green. {tail}", "general_pcb_line"),
+            ("Shift summary for workshop line {line} ({lot}): power supply and conveyor healthy, no issues. {tail}", "general_pcb_line"),
+            ("General PCB line {line} ({shift}) audit passed: zero downtime, no electrical or mechanical fault. {tail}", "general_pcb_line"),
         ),
     },
 ]
+
+
+def compute_group_split_map(seed: int = 42) -> dict[str, str]:
+    """Assigne chaque `group_id` à `train`, `val` ou `test` en équilibrant FR et EN.
+
+    Pour chacun des 7 `failure_mode` (3 groupes FR + 3 groupes EN) :
+    - 2 groupes FR + 2 groupes EN → `train`
+    - 1 groupe restant → `val`
+    - 1 groupe restant → `test`
+    """
+    rng = random.Random(seed)
+    group_to_split: dict[str, str] = {}
+
+    for fm in FAILURE_MODE_LABELS:
+        fr_groups = sorted(s["group_id"] for s in _GROUP_SPECS if s["failure_mode"] == fm and s["lang"] == "fr")
+        en_groups = sorted(s["group_id"] for s in _GROUP_SPECS if s["failure_mode"] == fm and s["lang"] == "en")
+        rng.shuffle(fr_groups)
+        rng.shuffle(en_groups)
+
+        # 2 FR + 2 EN dans train (le modèle voit toujours les 2 langues pour chaque panne)
+        for g in fr_groups[:2] + en_groups[:2]:
+            group_to_split[g] = "train"
+
+        # Les 2 groupes restants (1 FR + 1 EN) vont dans val et test aléatoirement
+        held_out = [fr_groups[2], en_groups[2]]
+        rng.shuffle(held_out)
+        group_to_split[held_out[0]] = "val"
+        group_to_split[held_out[1]] = "test"
+
+    return group_to_split
 
 
 def generate_pcb_ticket_corpus(
     samples_per_group: int = 12,
     seed: int = 42,
 ) -> list[dict[str, str]]:
-    """Génère un corpus bilingue réaliste de tickets PCB (42 groupes distincts)."""
+    """Génère un corpus bilingue réaliste de tickets PCB (42 groupes, zéro raccourci)."""
     rng = random.Random(seed)
+    group_split_map = compute_group_split_map(seed=seed)
     records: list[dict[str, str]] = []
     ticket_idx = 0
 
     for spec in _GROUP_SPECS:
         lang = spec["lang"]
-        tails_map = _URGENCY_TAILS_FR if lang == "fr" else _URGENCY_TAILS_EN
+        split_name = group_split_map[spec["group_id"]]
+        tails_map = _URGENCY_TAILS_BY_SPLIT[split_name][lang]
         shifts = _SHIFTS_FR if lang == "fr" else _SHIFTS_EN
         templates = spec["templates"]
 
         for i in range(samples_per_group):
-            tpl = templates[i % len(templates)]
-            subsystem = spec["subsystems"][i % len(spec["subsystems"])]
+            tpl_text, true_subsystem = templates[i % len(templates)]
             urgency = spec["urgencies"][i % len(spec["urgencies"])]
             tail = tails_map[urgency][i % len(tails_map[urgency])]
 
-            text = tpl.format(
+            text = tpl_text.format(
                 line=rng.choice(_LINES),
                 shift=rng.choice(shifts),
                 lot=rng.choice(_LOTS),
@@ -668,7 +739,7 @@ def generate_pcb_ticket_corpus(
                     "ticket_id": f"PCB-TKT-{ticket_idx:04d}",
                     "text": text,
                     "urgency": urgency,
-                    "subsystem": subsystem,
+                    "subsystem": true_subsystem,
                     "failure_mode": spec["failure_mode"],
                     "group_id": spec["group_id"],
                     "lang": lang,
@@ -719,27 +790,26 @@ def assign_group_splits(
     records: list[dict[str, str]],
     seed: int = 42,
 ) -> pd.DataFrame:
-    """Attribue `train` (~67%), `val` (~17%), `test` (~17%) par `group_id` sans fuite.
-
-    Stratifie par `failure_mode` : pour chaque mode de défaillance (6 groupes),
-    4 groupes vont dans `train`, 1 groupe dans `val`, et 1 groupe dans `test`.
-    """
-    rng = random.Random(seed)
+    """Attribue `train` (~67%), `val` (~17%), `test` (~17%) par `group_id` sans fuite."""
     df = pd.DataFrame(records)
+    canonical_map = compute_group_split_map(seed=seed)
 
-    group_to_split: dict[str, str] = {}
-    for fm in FAILURE_MODE_LABELS:
-        fm_groups = sorted(df.loc[df["failure_mode"] == fm, "group_id"].unique().tolist())
-        if len(fm_groups) < 3:
-            raise ValueError(f"Il faut au moins 3 groupes pour '{fm}', trouvé {len(fm_groups)}")
-        rng.shuffle(fm_groups)
-        # 1 groupe pour test, 1 groupe pour val, le reste pour train
-        group_to_split[fm_groups[0]] = "test"
-        group_to_split[fm_groups[1]] = "val"
-        for g in fm_groups[2:]:
-            group_to_split[g] = "train"
+    if set(df["group_id"].unique()).issubset(set(canonical_map.keys())):
+        df["split"] = df["group_id"].map(canonical_map)
+    else:
+        rng = random.Random(seed)
+        group_to_split: dict[str, str] = {}
+        for fm in FAILURE_MODE_LABELS:
+            fm_groups = sorted(df.loc[df["failure_mode"] == fm, "group_id"].unique().tolist())
+            if len(fm_groups) < 3:
+                raise ValueError(f"Il faut au moins 3 groupes pour '{fm}', trouvé {len(fm_groups)}")
+            rng.shuffle(fm_groups)
+            group_to_split[fm_groups[0]] = "test"
+            group_to_split[fm_groups[1]] = "val"
+            for g in fm_groups[2:]:
+                group_to_split[g] = "train"
+        df["split"] = df["group_id"].map(group_to_split)
 
-    df["split"] = df["group_id"].map(group_to_split)
     if df["split"].isna().any():
         raise ValueError("Certains groupes n'ont pas reçu de split.")
     return df.reset_index(drop=True)
@@ -753,29 +823,18 @@ def check_no_leakage(df: pd.DataFrame) -> None:
         1. Aucun `clean_text` commun entre deux splits différents.
         2. Aucun `group_id` commun entre deux splits différents.
 
-    Indices :
-        pairs = [("train", "val"), ("train", "test"), ("val", "test")]
-        for s1, s2 in pairs:
-            for col in ("clean_text", "group_id"):
-                set1 = set(df.loc[df["split"] == s1, col])
-                set2 = set(df.loc[df["split"] == s2, col])
-                overlap = set1 & set2
-                if overlap:
-                    raise ValueError(f"Fuite détectée sur '{col}' entre {s1} et {s2} : {len(overlap)}")
-
     Raises:
         ValueError: si au moins un texte nettoyé ou un `group_id` est partagé entre 2 splits.
     """
     pairs = [("train", "val"), ("train", "test"), ("val", "test")]
     for s1, s2 in pairs:
-            for col in ("clean_text", "group_id"):
-                set1 = set(df.loc[df["split"] == s1, col])
-                set2 = set(df.loc[df["split"] == s2, col])
-                overlap = set1 & set2
-                if overlap:
-                    raise ValueError(f"Fuite détectée sur '{col}' entre {s1} et {s2} : {len(overlap)}")
+        for col in ("clean_text", "group_id"):
+            set1 = set(df.loc[df["split"] == s1, col])
+            set2 = set(df.loc[df["split"] == s2, col])
+            overlap = set1 & set2
+            if overlap:
+                raise ValueError(f"Fuite détectée sur '{col}' entre {s1} et {s2} : {len(overlap)}")
 
-    
 
 def build_nlp_dataset(
     out_dir: str | Path,
@@ -817,6 +876,7 @@ def build_nlp_dataset(
         summary["splits"][split_name] = {
             "num_tickets": int(len(sub)),
             "num_groups": int(sub["group_id"].nunique()),
+            "lang_counts": {k: int(v) for k, v in sub["lang"].value_counts().sort_index().items()},
             "urgency_counts": {k: int(v) for k, v in sub["urgency"].value_counts().sort_index().items()},
             "subsystem_counts": {k: int(v) for k, v in sub["subsystem"].value_counts().sort_index().items()},
             "failure_mode_counts": {k: int(v) for k, v in sub["failure_mode"].value_counts().sort_index().items()},
@@ -867,4 +927,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

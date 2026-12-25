@@ -9,6 +9,7 @@ from modules.nlp.src.prepare_data import (
     FAILURE_MODE_LABELS,
     SUBSYSTEM_LABELS,
     URGENCY_LABELS,
+    _URGENCY_TAILS_BY_SPLIT,
     build_nlp_dataset,
     check_no_leakage,
     deduplicate_records,
@@ -71,10 +72,29 @@ def test_build_nlp_dataset_end_to_end_covers_all_labels_without_leakage(tmp_path
     assert (tmp_path / "summary.json").exists()
     assert len(df) >= 350
 
-    # Chaque split doit contenir les 7 modes de défaillance et les 4 niveaux d'urgence
+    # Chaque split doit contenir les 7 modes de défaillance, 6 sous-systèmes et 4 urgences
     for split in ("train", "val", "test"):
         sub = df[df["split"] == split]
         assert set(sub["failure_mode"].unique()) == set(FAILURE_MODE_LABELS)
         assert set(sub["urgency"].unique()) == set(URGENCY_LABELS)
-        assert set(sub["subsystem"].unique()).issubset(set(SUBSYSTEM_LABELS))
+        assert set(sub["subsystem"].unique()) == set(SUBSYSTEM_LABELS)
+
+    # Train doit contenir FR et EN pour chacun des 7 modes de défaillance
+    train_df = df[df["split"] == "train"]
+    for fm in FAILURE_MODE_LABELS:
+        assert set(train_df.loc[train_df["failure_mode"] == fm, "lang"].unique()) == {"fr", "en"}
+
+
+def test_urgency_tails_are_strictly_disjoint_across_splits() -> None:
+    def _collect(split_name: str) -> set[str]:
+        out: set[str] = set()
+        for lang_map in _URGENCY_TAILS_BY_SPLIT[split_name].values():
+            for phrases in lang_map.values():
+                out.update(phrases)
+        return out
+
+    s_train, s_val, s_test = _collect("train"), _collect("val"), _collect("test")
+    assert s_train.isdisjoint(s_val)
+    assert s_train.isdisjoint(s_test)
+    assert s_val.isdisjoint(s_test)
 
