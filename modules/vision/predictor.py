@@ -18,12 +18,18 @@ from core.schemas import (
     TopKPrediction,
     VisionOutput,
 )
-from modules.vision.src.calibrate import softmax_with_temperature
-from modules.vision.src.data.dataset import (
-    CLASS_NAMES,
-    IMAGENET_MEAN,
-    IMAGENET_STD,
-)
+
+# Constantes d'inférence autonomes (zéro dépendance aux scripts d'entraînement / pandas / torch)
+CLASS_NAMES: tuple[str, ...] = tuple(sorted(c.value for c in PCBDefectClass))
+IMAGENET_MEAN: tuple[float, float, float] = (0.485, 0.456, 0.406)
+IMAGENET_STD: tuple[float, float, float] = (0.229, 0.224, 0.225)
+
+
+def _softmax_with_temperature(logits: np.ndarray, temperature: float = 1.0) -> np.ndarray:
+    scaled = logits / temperature
+    shifted = scaled - scaled.max(axis=1, keepdims=True)
+    exp_vals = np.exp(shifted)
+    return exp_vals / exp_vals.sum(axis=1, keepdims=True)
 
 
 # ==============================================================================
@@ -66,7 +72,7 @@ def logits_to_vision_output(
 ) -> VisionOutput:
     """Convertit un vecteur de logits (1, C) ou (C,) en contrat Pydantic VisionOutput calibré."""
     logits_2d = logits.reshape(1, -1) if logits.ndim == 1 else logits
-    probs = softmax_with_temperature(logits_2d, temperature=temperature)[0]
+    probs = _softmax_with_temperature(logits_2d, temperature=temperature)[0]
 
     order = np.argsort(probs)[::-1]
     best_idx = int(order[0])

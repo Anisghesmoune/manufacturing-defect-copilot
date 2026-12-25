@@ -13,13 +13,14 @@ from PIL import Image
 
 from core.schemas import PCBDefectClass
 from modules.vision.predictor import (
+    IMAGENET_MEAN,
+    IMAGENET_STD,
     MockVisionPredictor,
     ONNXVisionPredictor,
     build_vision_predictor,
     logits_to_vision_output,
     preprocess_pcb_image,
 )
-from modules.vision.src.data.dataset import IMAGENET_MEAN, IMAGENET_STD
 
 
 class _FakeONNXSession:
