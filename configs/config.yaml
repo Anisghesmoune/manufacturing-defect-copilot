@@ -25,7 +25,12 @@ vision:
 
 nlp:
   model_name: "xlm-roberta-base"
-  checkpoint_path: "models_artifacts/nlp/best_model"
+  model_version: "xlm_roberta_pcb_v2"
+  max_length: 128
+  onnx_path: "models_artifacts/nlp/xlm_roberta_v2/nlp_multitask_int8.onnx"
+  tokenizer_path: "models_artifacts/nlp/xlm_roberta_v2/tokenizer/tokenizer.json"
+  calibration_path: "models_artifacts/nlp/xlm_roberta_v2/calibration_nlp.json"
+  checkpoint_path: "models_artifacts/nlp/xlm_roberta_v2/best_nlp_transformer.pt"
   urgency_levels: ["low", "medium", "high", "critical"]
   subsystems:
     - "aoi_inspection"

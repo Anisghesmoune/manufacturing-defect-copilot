@@ -23,6 +23,13 @@ VISION_INFERENCE_PATTERNS = [
     "efficientnet_b0_v2/calibration.json",
 ]
 
+NLP_INFERENCE_PATTERNS = [
+    "xlm_roberta_v2/nlp_multitask_int8.onnx",
+    "xlm_roberta_v2/calibration_nlp.json",
+    "xlm_roberta_v2/tokenizer/tokenizer.json",
+    "xlm_roberta_v2/tokenizer/tokenizer_config.json",
+]
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Download versioned model artifacts from Hugging Face Hub.")
@@ -46,7 +53,12 @@ def main() -> None:
 
         local_dir = PROJECT_ROOT / "models_artifacts" / mod
         local_dir.mkdir(parents=True, exist_ok=True)
-        allow_patterns = VISION_INFERENCE_PATTERNS if (mod == "vision" and not args.full) else None
+        allow_patterns = None
+        if not args.full:
+            if mod == "vision":
+                allow_patterns = VISION_INFERENCE_PATTERNS
+            elif mod == "nlp":
+                allow_patterns = NLP_INFERENCE_PATTERNS
 
         print(f"Téléchargement {repo_id} -> {local_dir} ...")
         snapshot_download(

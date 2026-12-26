@@ -5,10 +5,12 @@ import tempfile
 from typing import Optional
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from pydantic import BaseModel
 
 from core.config import load_config
 from core.pipeline import ManufacturingCopilotPipeline
-from core.schemas import PipelineResponse, VisionOutput
+from core.schemas import NLPOutput, PipelineResponse, VisionOutput
+from modules.nlp.predictor import build_nlp_predictor
 from modules.vision.predictor import build_vision_predictor
 
 config = load_config()
@@ -16,7 +18,14 @@ app = FastAPI(
     title=config["project"]["name"],
     version=config["project"]["version"],
 )
-pipeline = ManufacturingCopilotPipeline(vision=build_vision_predictor(config))
+pipeline = ManufacturingCopilotPipeline(
+    vision=build_vision_predictor(config),
+    nlp=build_nlp_predictor(config),
+)
+
+
+class NLPPredictRequest(BaseModel):
+    ticket_text: str
 
 
 @app.get("/health")
@@ -25,7 +34,15 @@ def health() -> dict[str, str]:
         "status": "ok",
         "mvp_domain": config["project"]["mvp_domain"],
         "vision_backend": type(pipeline.vision).__name__,
+        "nlp_backend": type(pipeline.nlp).__name__,
     }
+
+
+@app.post("/nlp/predict", response_model=NLPOutput)
+async def predict_nlp(payload: NLPPredictRequest) -> NLPOutput:
+    if not payload.ticket_text.strip():
+        raise HTTPException(status_code=400, detail="ticket_text ne peut pas être vide.")
+    return pipeline.nlp.predict(payload.ticket_text)
 
 
 @app.post("/vision/predict", response_model=VisionOutput)
