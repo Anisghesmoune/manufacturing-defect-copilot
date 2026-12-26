@@ -76,21 +76,41 @@ _URGENCY_TAILS_BY_SPLIT: dict[str, dict[str, dict[str, tuple[str, ...]]]] = {
                 "Arrêt ligne immédiat, lot bloqué !",
                 "URG : machine stoppée, intervention immédiate requise.",
                 "Mise à l'arrêt d'urgence déclenchée pour sécurité.",
+                "Blocage critique de la production, station hors service !",
+                "Alerte rouge : ligne à l'arrêt complet, intervention de suite.",
+                "Défaut critique bloquant, lot mis en quarantaine immédiatement.",
+                "Panne bloquante majeure, production arrêtée jusqu'à remise en état.",
+                "Danger qualité niveau 1 : arrêt immédiat demandé au chef de ligne.",
             ),
             "high": (
                 "Défaut récurrent en série, intervention rapide demandée.",
                 "Taux de rebut en hausse sur plusieurs cartes, priorité haute.",
                 "Rejets répétés sur le lot, besoin technicien rapidement.",
+                "Plusieurs cartes défectueuses à la suite, dépannage prioritaire sans arrêt total.",
+                "Non-conformités fréquentes sur cette série, correction rapide nécessaire.",
+                "Rendement en forte baisse, intervention maintenance requise aujourd'hui.",
+                "Échec répété au contrôle qualité, priorité élevée sur le poste.",
+                "Escalade maintenance demandée vite, série de cartes impactées.",
             ),
             "medium": (
                 "Dérive modérée constatée, à planifier en maint préventive.",
                 "Reprise nécessaire sur quelques pcs, production maintenue.",
                 "Anomalie intermittente, surveillance renforcée demandée.",
+                "Écart modéré à corriger au prochain changement de série.",
+                "Petit défaut ponctuel tolérable, maintenance à programmer cette semaine.",
+                "Dégradation légère observée, suivi opérateur maintenu pendant le poste.",
+                "Réglage mineur à prévoir lors du prochain arrêt planifié.",
+                "Incident non bloquant, la chaîne continue sous vigilance.",
             ),
             "low": (
                 "Contrôle de routine terminé, RAS.",
                 "Aucune action urgente, simple suivi de poste.",
                 "Observation mineure notée pour le prochain entretien.",
+                "Fonctionnement normal confirmé, aucune intervention requise.",
+                "Tout est conforme, simple enregistrement dans le journal de bord.",
+                "État normal de la station, rien à signaler pour la maintenance.",
+                "Vérification périodique réussie, production nominale.",
+                "Passage validé sans défaut, suivi standard uniquement.",
             ),
         },
         "en": {
@@ -98,21 +118,41 @@ _URGENCY_TAILS_BY_SPLIT: dict[str, dict[str, dict[str, tuple[str, ...]]]] = {
                 "Immediate line stop, batch quarantined!",
                 "CRITICAL: equipment halted, urgent intervention required.",
                 "Severe yield loss, emergency shutdown triggered.",
+                "Hard stop on production line, station offline until fixed!",
+                "Safety / quality red alert: shut down immediately and hold lot.",
+                "Major blocking breakdown, immediate technician dispatch required.",
+                "Line stopped right now, critical containment active.",
+                "Severe failure halted operations, fix immediately.",
             ),
             "high": (
                 "Recurring defect across multiple boards, fast action needed.",
                 "Scrap rate rising on batch, high priority ticket.",
                 "Repeated rejects detected, technician requested soon.",
+                "Multiple consecutive failures, fix today without full shutdown.",
+                "Yield dropping fast on this lot, high-priority repair required.",
+                "Frequent defects logged on line, prompt maintenance support needed.",
+                "Escalated quality issue, needs urgent adjustment today.",
+                "Ongoing defect streak across boards, rapid intervention requested.",
             ),
             "medium": (
                 "Moderate drift observed, schedule preventive maintenance.",
                 "Minor rework needed on a few pcs, line still running.",
                 "Intermittent issue logged for next scheduled check.",
+                "Slight deviation to adjust during next planned changeover.",
+                "Non-blocking anomaly, monitor closely and plan repair this week.",
+                "Small sporadic fault acceptable for now, production continues.",
+                "Moderate wear noticed, include in upcoming maintenance window.",
+                "Minor calibration needed soon, output remains stable.",
             ),
             "low": (
                 "Routine inspection passed, no action required.",
                 "Normal operation confirmed, shift log entry only.",
                 "Minor note recorded for standard handover.",
+                "All checks passed, station healthy and running normally.",
+                "No defect found, logged purely for routine traceability.",
+                "Standard audit OK, nothing to escalate to maintenance.",
+                "Nominal status verified, continue monitoring as usual.",
+                "Everything green on line, no follow-up intervention needed.",
             ),
         },
     },
@@ -905,7 +945,7 @@ def push_dataset_to_hub(df: pd.DataFrame, repo_id: str, token: str | None = None
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Prépare le dataset NLP PCB (anti-fuite).")
     parser.add_argument("--out_dir", type=str, default="data/processed/pcb_tickets")
-    parser.add_argument("--samples_per_group", type=int, default=12)
+    parser.add_argument("--samples_per_group", type=int, default=16)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--push_to_hub", type=str, default=None, help="Ex: inspectra/inspectra-pcb-tickets-v1")
     return parser.parse_args()

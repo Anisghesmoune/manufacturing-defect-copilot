@@ -4,8 +4,9 @@
 
 | Dataset | Rôle dans Inspectra | Langues | Statut | Accès |
 | :--- | :--- | :--- | :--- | :--- |
-| **`inspectra/inspectra-pcb-tickets-v1`** | Corpus principal MVP aligné sur les 3 cibles de `NLPOutput` (`urgency`, `subsystem`, `failure_mode`) pour lignes PCB | FR / EN (bilingue + abréviations atelier) | Généré par `modules/nlp/src/prepare_data.py` (v1 curaté + assisté synthétiquement) | Privé sur Hugging Face Hub (`inspectra/`) |
-| **FMC-MWO2KG** (public, 626 tickets) | Benchmark externe de sanity-check (maintenance industrielle générale, codes ISO 14224) | EN | Optionnel via `--csv_path` | Public académique |
+| **`inspectra/inspectra-pcb-tickets-v1`** | Corpus principal MVP aligné sur les 3 cibles de `NLPOutput` (`urgency`, `subsystem`, `failure_mode`) pour lignes PCB | FR / EN (bilingue + abréviations atelier) | Généré par `modules/nlp/src/prepare_data.py` (v2 anti-raccourci, ~660 tickets) | Privé sur Hugging Face Hub (`inspectra/`) |
+| **`karthe05/maintenance-work-order-triage-data`** *(MaintNorm / MaintIE — UWA)* | Co-entraînement auxiliaire réel (`urgency` uniquement via `ignore_index=-100`) + benchmark externe public (1 500 vrais ordres de travail en test) | EN (vrais techniciens industriels) | Intégré via `--aux_hf_repo` dans `train_transformer.py` | Public sur Hugging Face Hub |
+| **FMC-MWO2KG** (public, 626 tickets) | Benchmark externe optionnel (maintenance industrielle générale, codes ISO 14224) | EN | Optionnel via `--csv_path` | Public académique (MIT) |
 
 ## 2. Taxonomie canonique (`NLPOutput` — `core/schemas.py`)
 

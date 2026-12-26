@@ -3,9 +3,11 @@
 import math
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from modules.nlp.src.model import decode_multitask_logits, masked_mean_pooling_np
+from modules.nlp.src.train_transformer import IGNORE_INDEX, _encode_target_column, prepare_aux_dataframe
 
 
 def test_masked_mean_pooling_ignores_padding_tokens() -> None:
@@ -67,4 +69,20 @@ def test_decode_multitask_logits_returns_winners_and_min_confidence() -> None:
 def test_decode_multitask_logits_rejects_wrong_sizes() -> None:
     with pytest.raises(ValueError):
         decode_multitask_logits(np.zeros(3), np.zeros(6), np.zeros(7))
+
+
+def test_prepare_aux_dataframe_maps_priority_and_masks_pcb_targets() -> None:
+    raw = pd.DataFrame(
+        [
+            {"text": "Replace burnt motor", "priority": "STOP_NOW", "source": "real"},
+            {"text": "Cracked cooling bracket", "priority": "TODAY", "source": "real"},
+            {"text": "Schedule belt check", "priority": "PLAN", "source": "synthetic"},
+            {"text": "Monitor bearing temp", "priority": "MONITOR", "source": "real"},
+        ]
+    )
+    aux = prepare_aux_dataframe(raw, max_samples=4, seed=42)
+    assert set(aux["urgency"]) == {"critical", "high", "medium", "low"}
+    assert aux["subsystem"].isna().all()
+    assert aux["failure_mode"].isna().all()
+    assert _encode_target_column(aux["subsystem"], {"cnc_drilling": 0}) == [IGNORE_INDEX] * 4
 

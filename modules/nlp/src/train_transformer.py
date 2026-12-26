@@ -1,15 +1,16 @@
-"""Module 2 (NLP) — Partie 4 : Fine-tuning Transformer Multi-Têtes sur Kaggle GPU.
+"""Module 2 (NLP) — Partie 4 : Fine-tuning Transformer Multi-Têtes sur Kaggle GPU (v2).
 
 Entraîne un seul encodeur multilingue (`xlm-roberta-base`) avec 3 têtes linéaires
-(`urgency`, `subsystem`, `failure_mode`) sur `inspectra/inspectra-pcb-tickets-v1` :
-- Entrée texte : `clean_ticket(text)` (phrase complète conservée pour l'attention)
-- Optimiseur : `AdamW` avec LR différentiel (`encoder=2e-5`, `heads=3e-4`)
-- Scheduler : Warmup linéaire (10 %) + décroissance cosinus
-- Régularisation : `Dropout(0.2)`, `weight_decay=0.01`, `label_smoothing=0.05`,
-  `class_weight` inversement proportionnel à la fréquence sur `train`
-- Sélection du meilleur checkpoint : uniquement sur la moyenne des 3 F1 Macro sur `val`
-- Évaluation finale unique sur `test` + comparaison directe avec la Baseline V0
-- Upload privé optionnel vers `inspectra/inspectra-nlp-tickets` sur Hugging Face Hub.
+(`urgency`, `subsystem`, `failure_mode`) sur `inspectra/inspectra-pcb-tickets-v1`,
+avec support du co-entraînement auxiliaire sur de **vrais ordres de travail publics**
+(`--aux_hf_repo karthe05/maintenance-work-order-triage-data`) via `ignore_index=-100` :
+- Sur les tickets PCB : les 3 têtes apprennent (`urgency`, `subsystem`, `failure_mode`).
+- Sur les tickets publics `karthe05` : seule la tête `urgency` (et l'encodeur partagé)
+  apprend la gravité industrielle (`STOP_NOW→critical`, `TODAY→high`, `PLAN→medium`,
+  `MONITOR→low`), tandis que `subsystem` et `failure_mode` reçoivent `-100` (ignorés).
+- Évaluation finale double :
+  1. Test PCB bilingue anti-fuite (`inspectra/inspectra-pcb-tickets-v1`, 3 cibles)
+  2. Test public industriel réel (`karthe05`, 1 500 tickets sur `urgency`).
 """
 
 from __future__ import annotations
@@ -42,6 +43,16 @@ from modules.nlp.src.train_baseline import (
     save_confusion_matrix_png,
 )
 
+IGNORE_INDEX: int = -100
+
+# Mapping exact 1-pour-1 entre karthe05 (MaintNorm/MaintIE) et UrgencyLevel (core/schemas.py)
+KARTHE_PRIORITY_MAP: dict[str, str] = {
+    "STOP_NOW": "critical",
+    "TODAY": "high",
+    "PLAN": "medium",
+    "MONITOR": "low",
+}
+
 LABEL_MAPS: dict[str, dict[str, int]] = {
     "urgency": {lbl: i for i, lbl in enumerate(URGENCY_LABELS)},
     "subsystem": {lbl: i for i, lbl in enumerate(SUBSYSTEM_LABELS)},
@@ -64,15 +75,102 @@ def set_seed(seed: int = 42) -> None:
         torch.cuda.manual_seed_all(seed)
 
 
+def prepare_aux_dataframe(
+    raw_df: pd.DataFrame,
+    max_samples: int | None = 800,
+    seed: int = 42,
+) -> pd.DataFrame:
+    """Convertit un DataFrame `karthe05` au schéma Inspectra (avec `subsystem`/`failure_mode` masqués).
+
+    Priorise les tickets réels (`source == 'real'`) et équilibre les 4 niveaux d'urgence
+    lorsqu'on sous-échantillonne à `max_samples`.
+    """
+    df = raw_df.copy()
+    if "priority" not in df.columns or "text" not in df.columns:
+        raise ValueError("Le dataset auxiliaire doit contenir les colonnes 'text' et 'priority'.")
+
+    df["urgency"] = df["priority"].astype(str).map(KARTHE_PRIORITY_MAP)
+    df = df.dropna(subset=["urgency", "text"]).reset_index(drop=True)
+
+    # Priorité aux vrais tickets techniciens (`source == 'real'`)
+    if "source" in df.columns:
+        df["_is_real"] = (df["source"].astype(str).str.lower() == "real").astype(int)
+    else:
+        df["_is_real"] = 1
+
+    if max_samples is not None and len(df) > max_samples:
+        per_class = max(1, max_samples // len(URGENCY_LABELS))
+        sampled_parts: list[pd.DataFrame] = []
+        for urg in URGENCY_LABELS:
+            sub = df[df["urgency"] == urg]
+            if sub.empty:
+                continue
+            real_sub = sub[sub["_is_real"] == 1]
+            syn_sub = sub[sub["_is_real"] == 0]
+            if len(real_sub) >= per_class:
+                picked = real_sub.sample(n=per_class, random_state=seed)
+            else:
+                needed = per_class - len(real_sub)
+                extra = syn_sub.sample(n=min(needed, len(syn_sub)), random_state=seed) if not syn_sub.empty else syn_sub
+                picked = pd.concat([real_sub, extra], ignore_index=True)
+            sampled_parts.append(picked)
+        df = pd.concat(sampled_parts, ignore_index=True)
+
+    return pd.DataFrame(
+        {
+            "text": df["text"].astype(str).tolist(),
+            "urgency": df["urgency"].astype(str).tolist(),
+            "subsystem": [None] * len(df),
+            "failure_mode": [None] * len(df),
+            "domain": ["public_mwo"] * len(df),
+        }
+    )
+
+
+def load_aux_public_splits(
+    aux_hf_repo: str,
+    aux_max_samples: int = 800,
+    seed: int = 42,
+    hf_token: str | None = None,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Charge `train` (sous-échantillonné équilibré) et `test` complet depuis un repo public HF."""
+    from datasets import load_dataset  # type: ignore[import-not-found]
+
+    token = hf_token or os.getenv("HF_TOKEN")
+    ds_dict = load_dataset(aux_hf_repo, token=token)
+    aux_train = prepare_aux_dataframe(ds_dict["train"].to_pandas(), max_samples=aux_max_samples, seed=seed)
+    aux_test = prepare_aux_dataframe(ds_dict["test"].to_pandas(), max_samples=None, seed=seed)
+    return aux_train, aux_test
+
+
 def compute_class_weights(series: pd.Series, labels: tuple[str, ...]) -> Any:
-    """Calcule des poids de classe équilibrés `N / (K * count_c)` pour CrossEntropyLoss."""
+    """Calcule des poids de classe équilibrés `N / (K * count_c)` en ignorant les valeurs nulles."""
     import torch  # type: ignore[import-not-found]
 
-    counts = series.value_counts().to_dict()
-    total = float(len(series))
+    valid = series.dropna().astype(str)
+    counts = valid.value_counts().to_dict()
+    total = float(max(len(valid), 1))
     k = float(len(labels))
     weights = [total / (k * max(float(counts.get(lbl, 1)), 1.0)) for lbl in labels]
     return torch.tensor(weights, dtype=torch.float32)
+
+
+def masked_ce_loss(loss_fn: Any, logits: Any, targets: Any) -> Any:
+    """Calcule CrossEntropyLoss sans jamais produire NaN si tout le batch vaut IGNORE_INDEX."""
+    valid = targets != IGNORE_INDEX
+    if not bool(valid.any()):
+        return logits.sum() * 0.0
+    return loss_fn(logits, targets)
+
+
+def _encode_target_column(series: pd.Series, label_map: dict[str, int]) -> list[int]:
+    encoded: list[int] = []
+    for val in series.tolist():
+        if val is None or (isinstance(val, float) and np.isnan(val)):
+            encoded.append(IGNORE_INDEX)
+        else:
+            encoded.append(label_map[str(val)])
+    return encoded
 
 
 def build_torch_dataloader(
@@ -83,7 +181,7 @@ def build_torch_dataloader(
     shuffle: bool,
     seed: int = 42,
 ) -> Any:
-    """Crée un DataLoader PyTorch pour un split de tickets PCB."""
+    """Crée un DataLoader PyTorch pour un split (supporte `None` → `IGNORE_INDEX = -100`)."""
     import torch  # type: ignore[import-not-found]
     from torch.utils.data import DataLoader, Dataset  # type: ignore[import-not-found]
 
@@ -95,9 +193,9 @@ def build_torch_dataloader(
         max_length=max_length,
         return_tensors="pt",
     )
-    y_u = torch.tensor([LABEL_MAPS["urgency"][v] for v in df["urgency"].astype(str)], dtype=torch.long)
-    y_s = torch.tensor([LABEL_MAPS["subsystem"][v] for v in df["subsystem"].astype(str)], dtype=torch.long)
-    y_f = torch.tensor([LABEL_MAPS["failure_mode"][v] for v in df["failure_mode"].astype(str)], dtype=torch.long)
+    y_u = torch.tensor(_encode_target_column(df["urgency"], LABEL_MAPS["urgency"]), dtype=torch.long)
+    y_s = torch.tensor(_encode_target_column(df["subsystem"], LABEL_MAPS["subsystem"]), dtype=torch.long)
+    y_f = torch.tensor(_encode_target_column(df["failure_mode"], LABEL_MAPS["failure_mode"]), dtype=torch.long)
 
     class _TicketDataset(Dataset):
         def __len__(self) -> int:
@@ -116,37 +214,72 @@ def build_torch_dataloader(
     return DataLoader(_TicketDataset(), batch_size=batch_size, shuffle=shuffle, generator=gen)
 
 
-def evaluate_model(model: Any, loader: Any, device: Any) -> dict[str, Any]:
-    """Évalue le modèle multi-têtes sur un DataLoader (`val` ou `test`)."""
+def freeze_lower_encoder_layers(model: Any, num_layers_to_freeze: int) -> int:
+    """Gèle les `num_layers_to_freeze` premières couches du Transformer pour limiter l'overfitting."""
+    if num_layers_to_freeze <= 0:
+        return 0
+
+    layers = None
+    if hasattr(model.encoder, "encoder") and hasattr(model.encoder.encoder, "layer"):
+        layers = model.encoder.encoder.layer  # XLM-RoBERTa / BERT / RoBERTa
+    elif hasattr(model.encoder, "transformer") and hasattr(model.encoder.transformer, "layer"):
+        layers = model.encoder.transformer.layer  # DistilBERT
+
+    if layers is None:
+        return 0
+
+    frozen = 0
+    for layer in layers[:num_layers_to_freeze]:
+        for param in layer.parameters():
+            param.requires_grad = False
+        frozen += 1
+    return frozen
+
+
+def evaluate_model(
+    model: Any,
+    loader: Any,
+    device: Any,
+    targets_to_eval: tuple[str, ...] = ("urgency", "subsystem", "failure_mode"),
+) -> dict[str, Any]:
+    """Évalue le modèle multi-têtes sur un DataLoader (`val`, `test` PCB ou `test` public)."""
     import torch  # type: ignore[import-not-found]
 
     model.eval()
-    preds: dict[str, list[str]] = {"urgency": [], "subsystem": [], "failure_mode": []}
-    trues: dict[str, list[str]] = {"urgency": [], "subsystem": [], "failure_mode": []}
-    logits_all: dict[str, list[np.ndarray]] = {"urgency": [], "subsystem": [], "failure_mode": []}
+    preds: dict[str, list[str]] = {name: [] for name in targets_to_eval}
+    trues: dict[str, list[str]] = {name: [] for name in targets_to_eval}
+    logits_all: dict[str, list[np.ndarray]] = {name: [] for name in targets_to_eval}
 
     with torch.no_grad():
         for batch in loader:
             input_ids = batch["input_ids"].to(device)
             attention_mask = batch["attention_mask"].to(device)
             lu, ls, lf = model(input_ids=input_ids, attention_mask=attention_mask)
+            head_map = {"urgency": lu, "subsystem": ls, "failure_mode": lf}
 
-            for name, logits in (("urgency", lu), ("subsystem", ls), ("failure_mode", lf)):
-                np_logits = logits.detach().cpu().numpy()
-                logits_all[name].append(np_logits)
-                pred_idx = np_logits.argmax(axis=1).tolist()
-                true_idx = batch[name].cpu().numpy().tolist()
-                preds[name].extend(IDX_MAPS[name][i] for i in pred_idx)
-                trues[name].extend(IDX_MAPS[name][i] for i in true_idx)
+            for name in targets_to_eval:
+                np_logits = head_map[name].detach().cpu().numpy()
+                true_arr = batch[name].cpu().numpy()
+                valid_mask = true_arr != IGNORE_INDEX
+                if not valid_mask.any():
+                    continue
+                valid_logits = np_logits[valid_mask]
+                valid_trues = true_arr[valid_mask].tolist()
+                valid_preds = valid_logits.argmax(axis=1).tolist()
+
+                logits_all[name].append(valid_logits)
+                preds[name].extend(IDX_MAPS[name][i] for i in valid_preds)
+                trues[name].extend(IDX_MAPS[name][i] for i in valid_trues)
 
     metrics: dict[str, Any] = {"targets": {}, "preds": preds, "trues": trues, "logits": {}}
     f1_list: list[float] = []
-    for name in ("urgency", "subsystem", "failure_mode"):
+    for name in targets_to_eval:
         f1 = compute_macro_f1(trues[name], preds[name], IDX_MAPS[name])
         acc = float(np.mean([yt == yp for yt, yp in zip(trues[name], preds[name])]))
         metrics["targets"][name] = {
             "f1_macro": round(f1, 4),
             "accuracy": round(acc, 4),
+            "n_samples": len(trues[name]),
         }
         metrics["logits"][name] = np.concatenate(logits_all[name], axis=0)
         f1_list.append(f1)
@@ -173,7 +306,7 @@ def save_training_curves(history: list[dict[str, float]], out_path: Path) -> Non
     axes[1].plot(epochs, [h["val_urgency_f1"] for h in history], linestyle="--", label="Val Urgency F1")
     axes[1].plot(epochs, [h["val_subsystem_f1"] for h in history], linestyle="--", label="Val Subsystem F1")
     axes[1].plot(epochs, [h["val_failure_mode_f1"] for h in history], linestyle="--", label="Val Failure Mode F1")
-    axes[1].set_title("Évolution F1 Macro sur Validation")
+    axes[1].set_title("Évolution F1 Macro sur Validation PCB")
     axes[1].set_xlabel("Époque")
     axes[1].set_ylabel("F1 Macro")
     axes[1].set_ylim(0.0, 1.05)
@@ -214,11 +347,32 @@ def train_transformer(args: argparse.Namespace) -> dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     df = load_ticket_dataframe(manifest_path=args.manifest, hf_repo=args.hf_repo)
-    train_df = df[df["split"] == "train"].reset_index(drop=True)
+    pcb_train_df = df[df["split"] == "train"][["text", "urgency", "subsystem", "failure_mode"]].copy()
+    pcb_train_df["domain"] = "pcb"
     val_df = df[df["split"] == "val"].reset_index(drop=True)
     test_df = df[df["split"] == "test"].reset_index(drop=True)
 
-    print(f"[NLP Transformer] Modèle={args.model_name} | Device={device} | Train={len(train_df)} Val={len(val_df)} Test={len(test_df)}")
+    aux_test_df: pd.DataFrame | None = None
+    aux_train_count = 0
+    if args.aux_hf_repo:
+        aux_train_df, aux_test_df = load_aux_public_splits(
+            aux_hf_repo=args.aux_hf_repo,
+            aux_max_samples=args.aux_max_samples,
+            seed=args.seed,
+        )
+        aux_train_count = len(aux_train_df)
+        train_df = pd.concat([pcb_train_df, aux_train_df], ignore_index=True)
+        print(
+            f"[Co-Entraînement] PCB Train={len(pcb_train_df)} + Public ({args.aux_hf_repo}) "
+            f"Train={aux_train_count} (masqué -100 sur sub/fm) | Public Test={len(aux_test_df)}"
+        )
+    else:
+        train_df = pcb_train_df.reset_index(drop=True)
+
+    print(
+        f"[NLP Transformer] Modèle={args.model_name} | Device={device} | "
+        f"Train total={len(train_df)} Val PCB={len(val_df)} Test PCB={len(test_df)}"
+    )
     tokenizer = AutoTokenizer.from_pretrained(args.model_name)
 
     train_loader = build_torch_dataloader(train_df, tokenizer, args.max_length, args.batch_size, shuffle=True, seed=args.seed)
@@ -226,23 +380,29 @@ def train_transformer(args: argparse.Namespace) -> dict[str, Any]:
     test_loader = build_torch_dataloader(test_df, tokenizer, args.max_length, args.batch_size, shuffle=False)
 
     model = build_multitask_transformer(model_name=args.model_name, dropout=args.dropout, pretrained=True).to(device)
+    frozen_layers = freeze_lower_encoder_layers(model, args.freeze_layers)
+    if frozen_layers > 0:
+        print(f"[Régularisation] {frozen_layers} couches basses de l'encodeur gelées.")
 
-    # Pertes pondérées par classe + label smoothing léger (0.05)
+    # Pertes pondérées par classe + ignore_index=-100 + label smoothing léger (0.05)
     loss_u_fn = nn.CrossEntropyLoss(
         weight=compute_class_weights(train_df["urgency"], URGENCY_LABELS).to(device),
         label_smoothing=args.label_smoothing,
+        ignore_index=IGNORE_INDEX,
     )
     loss_s_fn = nn.CrossEntropyLoss(
         weight=compute_class_weights(train_df["subsystem"], SUBSYSTEM_LABELS).to(device),
         label_smoothing=args.label_smoothing,
+        ignore_index=IGNORE_INDEX,
     )
     loss_f_fn = nn.CrossEntropyLoss(
         weight=compute_class_weights(train_df["failure_mode"], FAILURE_MODE_LABELS).to(device),
         label_smoothing=args.label_smoothing,
+        ignore_index=IGNORE_INDEX,
     )
 
     # LR différentiel : encodeur doux (2e-5), nouvelles têtes plus rapides (3e-4)
-    encoder_params = list(model.encoder.parameters())
+    encoder_params = [p for p in model.encoder.parameters() if p.requires_grad]
     head_params = (
         list(model.head_urgency.parameters())
         + list(model.head_subsystem.parameters())
@@ -285,7 +445,11 @@ def train_transformer(args: argparse.Namespace) -> dict[str, Any]:
 
             with torch.amp.autocast("cuda", enabled=device.type == "cuda"):
                 lu, ls, lf = model(input_ids=input_ids, attention_mask=attention_mask)
-                loss = 1.2 * loss_u_fn(lu, y_u) + 1.0 * loss_s_fn(ls, y_s) + 1.2 * loss_f_fn(lf, y_f)
+                loss = (
+                    1.2 * masked_ce_loss(loss_u_fn, lu, y_u)
+                    + 1.0 * masked_ce_loss(loss_s_fn, ls, y_s)
+                    + 1.2 * masked_ce_loss(loss_f_fn, lf, y_f)
+                )
 
             scaler.scale(loss).backward()
             scaler.unscale_(optimizer)
@@ -329,6 +493,8 @@ def train_transformer(args: argparse.Namespace) -> dict[str, Any]:
                     "dropout": args.dropout,
                     "best_epoch": best_epoch,
                     "best_val_mean_f1": best_val_f1,
+                    "aux_hf_repo": args.aux_hf_repo,
+                    "aux_train_samples": aux_train_count,
                     "labels": {
                         "urgency": list(URGENCY_LABELS),
                         "subsystem": list(SUBSYSTEM_LABELS),
@@ -349,7 +515,7 @@ def train_transformer(args: argparse.Namespace) -> dict[str, Any]:
     tokenizer.save_pretrained(str(tokenizer_dir))
     save_training_curves(history, out_dir / "training_curves_nlp.png")
 
-    # Recharge du meilleur checkpoint sur val → évaluation finale unique sur test
+    # Recharge du meilleur checkpoint sur val → évaluation finale unique sur test PCB
     best_ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
     model.load_state_dict(best_ckpt["state_dict"])
     val_final = evaluate_model(model, val_loader, device)
@@ -360,18 +526,39 @@ def train_transformer(args: argparse.Namespace) -> dict[str, Any]:
             y_true=test_final["trues"][target],
             y_pred=test_final["preds"][target],
             labels=IDX_MAPS[target],
-            title=f"{args.model_name} — {target} (Test F1={test_final['targets'][target]['f1_macro']:.2%})",
+            title=f"{args.model_name} — {target} (Test PCB F1={test_final['targets'][target]['f1_macro']:.2%})",
             out_path=out_dir / f"cm_{target}.png",
+        )
+
+    # Benchmark externe sur le test public réel (1 500 ordres de travail) si activé
+    public_test_summary: dict[str, Any] | None = None
+    if aux_test_df is not None:
+        aux_test_loader = build_torch_dataloader(aux_test_df, tokenizer, args.max_length, args.batch_size * 2, shuffle=False)
+        pub_res = evaluate_model(model, aux_test_loader, device, targets_to_eval=("urgency",))
+        public_test_summary = {
+            "repo": args.aux_hf_repo,
+            "urgency": pub_res["targets"]["urgency"],
+        }
+        save_confusion_matrix_png(
+            y_true=pub_res["trues"]["urgency"],
+            y_pred=pub_res["preds"]["urgency"],
+            labels=URGENCY_LABELS,
+            title=f"Benchmark Public ({args.aux_hf_repo}) — urgency (F1={pub_res['targets']['urgency']['f1_macro']:.2%})",
+            out_path=out_dir / "cm_public_urgency.png",
         )
 
     summary: dict[str, Any] = {
         "model_name": args.model_name,
         "max_length": args.max_length,
+        "freeze_layers": frozen_layers,
+        "aux_hf_repo": args.aux_hf_repo,
+        "aux_train_samples": aux_train_count,
         "best_epoch": best_epoch,
         "val_mean_f1_macro": val_final["mean_f1_macro"],
         "test_mean_f1_macro": test_final["mean_f1_macro"],
         "val_targets": val_final["targets"],
         "test_targets": test_final["targets"],
+        "public_benchmark": public_test_summary,
         "history": history,
     }
     (out_dir / "metrics_nlp.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -382,7 +569,13 @@ def train_transformer(args: argparse.Namespace) -> dict[str, Any]:
         tf = test_final["targets"][target]["f1_macro"]
         ta = test_final["targets"][target]["accuracy"]
         print(f"  - {target:13s} | Val F1={vf:.4f} | Test F1={tf:.4f} | Test Acc={ta:.4f}")
-    print(f"\n  Moyenne 3 cibles | Val F1={val_final['mean_f1_macro']:.4f} | Test F1={test_final['mean_f1_macro']:.4f}")
+    print(f"\n  Moyenne 3 cibles (PCB) | Val F1={val_final['mean_f1_macro']:.4f} | Test F1={test_final['mean_f1_macro']:.4f}")
+    if public_test_summary is not None:
+        pu = public_test_summary["urgency"]
+        print(
+            f"  Benchmark Public ({args.aux_hf_repo}, N={pu['n_samples']}) | "
+            f"Urgency F1={pu['f1_macro']:.4f} | Acc={pu['accuracy']:.4f}"
+        )
     print(f"  Checkpoint       : {ckpt_path}")
 
     if args.push_to_hub:
@@ -396,8 +589,10 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Fine-tuning Transformer multi-têtes PCB (Inspectra).")
     parser.add_argument("--manifest", type=str, default=None)
     parser.add_argument("--hf_repo", type=str, default=None, help="Ex: inspectra/inspectra-pcb-tickets-v1")
+    parser.add_argument("--aux_hf_repo", type=str, default=None, help="Ex: karthe05/maintenance-work-order-triage-data")
+    parser.add_argument("--aux_max_samples", type=int, default=800, help="Nombre max de tickets publics ajoutés au train")
     parser.add_argument("--model_name", type=str, default="xlm-roberta-base")
-    parser.add_argument("--out_dir", type=str, default="reports/nlp_xlm_roberta")
+    parser.add_argument("--out_dir", type=str, default="reports/nlp_xlm_roberta_v2")
     parser.add_argument("--epochs", type=int, default=18)
     parser.add_argument("--batch_size", type=int, default=16)
     parser.add_argument("--max_length", type=int, default=128)
@@ -406,10 +601,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--weight_decay", type=float, default=0.01)
     parser.add_argument("--dropout", type=float, default=0.2)
     parser.add_argument("--label_smoothing", type=float, default=0.05)
+    parser.add_argument("--freeze_layers", type=int, default=4)
     parser.add_argument("--patience", type=int, default=5)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--push_to_hub", type=str, default=None, help="Ex: inspectra/inspectra-nlp-tickets")
-    parser.add_argument("--hub_subdir", type=str, default="xlm_roberta_v1")
+    parser.add_argument("--hub_subdir", type=str, default="xlm_roberta_v2")
     return parser.parse_args()
 
 
@@ -420,4 +616,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
