@@ -159,76 +159,76 @@ _URGENCY_TAILS_BY_SPLIT: dict[str, dict[str, dict[str, tuple[str, ...]]]] = {
     "val": {
         "fr": {
             "critical": (
-                "Production suspendue sur-le-champ, quarantaine totale du lot.",
-                "Coupure d'urgence activée, dépannage exigé tout de suite.",
+                "Fabrication figée sur-le-champ, confinement intégral des cartes.",
+                "Disjonction sécuritaire enclenchée, spécialiste attendu dans la minute.",
             ),
             "high": (
-                "Plusieurs cartes non conformes d'affilée, action rapide souhaitée.",
-                "Anomalie fréquente sur cette série, traitement prioritaire.",
+                "Cadence fortement pénalisée par des rebuts successifs, dépannage pressant.",
+                "Alerte chef d'atelier : dérive importante à traiter avant la fin du quart.",
             ),
             "medium": (
-                "Écart léger observé, réglage programmé à la prochaine pause.",
-                "Défaut ponctuel isolé, fabrication poursuivie sous contrôle.",
+                "Fluctuation bénigne relevée, ajustement calé sur la pause technique.",
+                "Symptôme isolé sans gravité, poursuite d'activité sous contrôle visuel.",
             ),
             "low": (
-                "Vérification standard validée, fonctionnement nominal.",
-                "Note d'exploitation ordinaire, rien à signaler.",
+                "Bilan opératoire satisfaisant, paramètres nominaux.",
+                "Compte rendu habituel de relève, aucune anomalie à escalader.",
             ),
         },
         "en": {
             "critical": (
-                "Production suspended immediately, entire lot held for safety.",
-                "Emergency cut-off activated, engineer needed right away.",
+                "Operations frozen on the spot, full lot isolation underway.",
+                "Safety interlock tripped, specialist summoned at once.",
             ),
             "high": (
-                "Consecutive failed boards observed, prompt repair requested.",
-                "Frequent non-conformance on this run, elevated priority.",
+                "Output hit by back-to-back scrap units, swift troubleshooting requested.",
+                "Supervisor alerted: recurring fault must be resolved before shift ends.",
             ),
             "medium": (
-                "Slight parameter drift noted, plan adjustment next changeover.",
-                "Isolated occurrence logged, output continues under watch.",
+                "Mild fluctuation spotted, fine-tuning queued for scheduled break.",
+                "Single isolated hiccup, assembly moves forward under visual watch.",
             ),
             "low": (
-                "Standard verification cleared, nominal station status.",
-                "Regular operational note, nothing abnormal to escalate.",
+                "Operational sign-off satisfactory, parameters within spec.",
+                "Routine handover remark, nothing unusual to flag.",
             ),
         },
     },
     "test": {
         "fr": {
             "critical": (
-                "Ligne immobilisée instantanément, blocage qualité niveau 1 !",
-                "Incident majeur : station mise hors service jusqu'à réparation.",
+                "Chaîne immobilisée sur l'instant, isolement total du stock en cours !",
+                "Sinistre critique : équipement consigné jusqu'au dépannage complet.",
             ),
             "high": (
-                "Série de non-conformités en cours, support maintenance vite requis.",
-                "Multiplication des rejets sur la chaîne, correction urgente sans arrêt total.",
+                "Cascade de défauts détectés sur la tournée, renfort technique pressé.",
+                "Chute brutale de conformité, intervention attendue avant la relève.",
             ),
             "medium": (
-                "Variation modérée à corriger lors du prochain entretien planifié.",
-                "Problème occasionnel tolérable, vigilance opérateur activée.",
+                "Légère instabilité tolérée provisoirement, calage prévu demain matin.",
+                "Micro-défaut épisodique sans blocage, contrôle renforcé en cours.",
             ),
             "low": (
-                "Passage conforme, simple trace dans le journal d'équipe.",
-                "État satisfaisant, aucune intervention nécessaire.",
+                "Inspection concluante, simple mention d'archivage pour la relève.",
+                "Comportement irréprochable, aucun dépannage à prévoir.",
             ),
         },
         "en": {
             "critical": (
-                "Line immobilized instantly, level-1 quality containment active!",
-                "Major incident: unit taken offline until fully repaired.",
+                "Assembly immobilized instantaneously, complete inventory freeze enforced!",
+                "Severe breakdown: machine locked out pending full restoration.",
             ),
             "high": (
-                "Ongoing streak of defects, rapid maintenance support needed.",
-                "Rising rejects along the line, quick fix requested without full stop.",
+                "Wave of faulty boards hitting throughput, hurried engineering assistance.",
+                "Sharp compliance drop, corrective work expected prior to handover.",
             ),
             "medium": (
-                "Manageable deviation to address during upcoming service window.",
-                "Occasional hiccup acceptable for now, operator monitoring active.",
+                "Mild instability tolerated temporarily, recalibration booked tomorrow morning.",
+                "Sporadic minor glitch without stoppage, closer watch underway.",
             ),
             "low": (
-                "All checks green, logged strictly for shift traceability.",
-                "Satisfactory condition, no maintenance follow-up needed.",
+                "Inspection conclusive, archival remark recorded for shift records.",
+                "Flawless station behavior, zero troubleshooting anticipated.",
             ),
         },
     },

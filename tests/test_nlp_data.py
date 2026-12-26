@@ -85,6 +85,9 @@ def test_build_nlp_dataset_end_to_end_covers_all_labels_without_leakage(tmp_path
         assert set(train_df.loc[train_df["failure_mode"] == fm, "lang"].unique()) == {"fr", "en"}
 
 
+from modules.nlp.src.preprocess import tokenize_for_baseline
+
+
 def test_urgency_tails_are_strictly_disjoint_across_splits() -> None:
     def _collect(split_name: str) -> set[str]:
         out: set[str] = set()
@@ -97,4 +100,19 @@ def test_urgency_tails_are_strictly_disjoint_across_splits() -> None:
     assert s_train.isdisjoint(s_val)
     assert s_train.isdisjoint(s_test)
     assert s_val.isdisjoint(s_test)
+
+    # Garde-fou anti-raccourci TF-IDF : AUCUN bigramme ne doit être partagé entre
+    # les formulations d'urgence de train et celles de val ou test !
+    def _bigrams(split_name: str) -> set[tuple[str, str]]:
+        bgs: set[tuple[str, str]] = set()
+        for lang_map in _URGENCY_TAILS_BY_SPLIT[split_name].values():
+            for phrases in lang_map.values():
+                for p in phrases:
+                    toks = tokenize_for_baseline(p)
+                    bgs.update(zip(toks, toks[1:]))
+        return bgs
+
+    bg_train, bg_val, bg_test = _bigrams("train"), _bigrams("val"), _bigrams("test")
+    assert bg_train.isdisjoint(bg_val), f"Bigrammes partagés train/val : {bg_train & bg_val}"
+    assert bg_train.isdisjoint(bg_test), f"Bigrammes partagés train/test : {bg_train & bg_test}"
 
