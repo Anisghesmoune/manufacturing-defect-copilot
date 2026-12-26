@@ -1,0 +1,187 @@
+{
+  "model_metadata": {
+    "model_id": "Qwen/Qwen3-VL-4B-Instruct",
+    "mode": "zero-shot",
+    "dtype": "float16",
+    "max_new_tokens": 128,
+    "dataset": "inspectra/inspectra-pcb-patches-v1",
+    "split": "test",
+    "num_samples": 776,
+    "max_samples": null,
+    "fallback_class": "normal_ok",
+    "eval_corruptions": false,
+    "classes": [
+      "missing_hole",
+      "mouse_bite",
+      "normal_ok",
+      "open_circuit",
+      "short",
+      "spur",
+      "spurious_copper"
+    ],
+    "seed": 42,
+    "timestamp_utc": "2026-12-26T01:57:55.666975+00:00"
+  },
+  "baselines": {
+    "resnet18_v0": {
+      "display_name": "Baseline V0 (ResNet18 frozen + LogReg)",
+      "architecture": "Frozen ResNet18 + LogisticRegression",
+      "deployment": "PyTorch / scikit-learn",
+      "f1_macro": 0.6891,
+      "ece": 0.1118,
+      "latency_ms": null,
+      "vram_gb": null,
+      "artifact_size_mb": 44.7
+    },
+    "efficientnet_b0_v2": {
+      "display_name": "EfficientNet-B0 v2 (Fine-tuned + Calibrated)",
+      "architecture": "EfficientNet-B0 v2 (T=0.64, τ=0.71)",
+      "deployment": "ONNX Runtime CPU (15.3 MB, no PyTorch)",
+      "f1_macro": 0.9806,
+      "ece": 0.0105,
+      "latency_ms": 13.0,
+      "vram_gb": 0.0,
+      "artifact_size_mb": 15.3,
+      "robustness_f1_lighting_blur_range": "97.1%–97.8%",
+      "robustness_f1_sensor_noise": 0.9678
+    }
+  },
+  "clean_test": {
+    "accuracy": 0.3041,
+    "precision_macro": 0.3128,
+    "recall_macro": 0.3035,
+    "f1_macro": 0.2461,
+    "ece": 0.666,
+    "per_class": {
+      "missing_hole": {
+        "precision": 0.8452,
+        "recall": 0.6396,
+        "f1": 0.7282,
+        "support": 111
+      },
+      "mouse_bite": {
+        "precision": 0.4495,
+        "recall": 0.4375,
+        "f1": 0.4434,
+        "support": 112
+      },
+      "normal_ok": {
+        "precision": 0.2024,
+        "recall": 0.9099,
+        "f1": 0.3311,
+        "support": 111
+      },
+      "open_circuit": {
+        "precision": 0.4615,
+        "recall": 0.055,
+        "f1": 0.0984,
+        "support": 109
+      },
+      "short": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 114
+      },
+      "spur": {
+        "precision": 0.2308,
+        "recall": 0.0826,
+        "f1": 0.1216,
+        "support": 109
+      },
+      "spurious_copper": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 110
+      }
+    },
+    "confusion_matrix": [
+      [
+        71,
+        1,
+        39,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        49,
+        34,
+        1,
+        0,
+        9,
+        18
+      ],
+      [
+        4,
+        0,
+        101,
+        0,
+        0,
+        2,
+        4
+      ],
+      [
+        2,
+        15,
+        76,
+        6,
+        0,
+        7,
+        3
+      ],
+      [
+        1,
+        0,
+        110,
+        2,
+        0,
+        0,
+        1
+      ],
+      [
+        4,
+        40,
+        49,
+        1,
+        0,
+        9,
+        6
+      ],
+      [
+        1,
+        4,
+        90,
+        3,
+        0,
+        12,
+        0
+      ]
+    ],
+    "latency": {
+      "avg_ms_per_image": 1678.8,
+      "median_ms_per_image": 1659.4,
+      "p95_ms_per_image": 1780.33,
+      "throughput_img_per_sec": 0.596
+    },
+    "vram": {
+      "device": "Tesla T4",
+      "peak_vram_mb": 4944.25,
+      "peak_vram_gb": 4.828
+    },
+    "parsing": {
+      "total_samples": 776,
+      "parse_failures": 0,
+      "parse_failure_rate": 0.0,
+      "parse_failure_rate_pct": 0.0,
+      "method_counts": {
+        "strict_json": 776
+      },
+      "sample_failures": []
+    }
+  },
+  "corruptions": {}
+}
