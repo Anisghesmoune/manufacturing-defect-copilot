@@ -195,7 +195,7 @@ class ONNXNLPPredictor(BaseNLPPredictor):
             raise FileNotFoundError(f"Tokenizer JSON introuvable : {self.tokenizer_path}")
 
         self.session = ort.InferenceSession(str(self.onnx_path), providers=["CPUExecutionProvider"])
-        self.tokenizer = Tokenizer.from_file(str(self.tokenizer_path))
+        raw_tokenizer = Tokenizer.from_file(str(self.tokenizer_path))
         self.max_length = max_length
         self.temperatures: dict[str, float] = {"urgency": 1.0, "subsystem": 1.0, "failure_mode": 1.0}
 
@@ -204,13 +204,26 @@ class ONNXNLPPredictor(BaseNLPPredictor):
             self.max_length = int(cal.get("max_length", self.max_length))
             self.temperatures.update({k: float(v) for k, v in cal.get("temperatures", {}).items()})
 
-        self.tokenizer.enable_truncation(max_length=self.max_length)
+        # Compatible tokenizers 0.x (`enable_truncation`) et tokenizers 1.0+ (`compile()`)
+        if hasattr(raw_tokenizer, "enable_truncation"):
+            raw_tokenizer.enable_truncation(max_length=self.max_length)
+            self.tokenizer = raw_tokenizer
+        elif hasattr(raw_tokenizer, "compile"):
+            self.tokenizer = raw_tokenizer.compile()
+        else:
+            self.tokenizer = raw_tokenizer
 
     def predict(self, ticket_text: str) -> NLPOutput:
         cleaned = clean_ticket_for_inference(ticket_text)
         encoded = self.tokenizer.encode(cleaned)
-        input_ids = np.array([encoded.ids], dtype=np.int64)
-        attention_mask = np.array([encoded.attention_mask], dtype=np.int64)
+        ids = list(encoded.ids)
+        mask = list(encoded.attention_mask)
+        if len(ids) > self.max_length:
+            # Conserve le token de fin </s> si la phrase dépasse max_length
+            ids = ids[: self.max_length - 1] + [ids[-1]]
+            mask = mask[: self.max_length]
+        input_ids = np.array([ids], dtype=np.int64)
+        attention_mask = np.array([mask], dtype=np.int64)
 
         logits_u, logits_s, logits_f = self.session.run(
             None,
