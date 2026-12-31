@@ -30,10 +30,20 @@ NLP_INFERENCE_PATTERNS = [
     "xlm_roberta_v2/tokenizer/tokenizer_config.json",
 ]
 
+RAG_INFERENCE_PATTERNS = [
+    "pcb_sop_e5_small_v1/embedder_int8.onnx",
+    "pcb_sop_e5_small_v1/chunks.jsonl",
+    "pcb_sop_e5_small_v1/embeddings.npy",
+    "pcb_sop_e5_small_v1/sop_index.faiss",
+    "pcb_sop_e5_small_v1/index_meta.json",
+    "pcb_sop_e5_small_v1/tokenizer/tokenizer.json",
+    "pcb_sop_e5_small_v1/tokenizer/tokenizer_config.json",
+]
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Download versioned model artifacts from Hugging Face Hub.")
-    parser.add_argument("--module", choices=["vision", "nlp", "llm", "all"], default="vision")
+    parser.add_argument("--module", choices=["vision", "nlp", "rag", "llm", "all"], default="vision")
     parser.add_argument("--full", action="store_true", help="Télécharger tout le dépôt (y compris les .pt et plots)")
     args = parser.parse_args()
 
@@ -42,7 +52,7 @@ def main() -> None:
     cfg = load_config()
     hf_models = cfg["huggingface"]["models"]
     token = os.getenv("HF_TOKEN")
-    targets = ["vision", "nlp", "llm"] if args.module == "all" else [args.module]
+    targets = ["vision", "nlp", "rag", "llm"] if args.module == "all" else [args.module]
 
     for mod in targets:
         repo_key = "llm_lora" if mod == "llm" else mod
@@ -59,6 +69,8 @@ def main() -> None:
                 allow_patterns = VISION_INFERENCE_PATTERNS
             elif mod == "nlp":
                 allow_patterns = NLP_INFERENCE_PATTERNS
+            elif mod == "rag":
+                allow_patterns = RAG_INFERENCE_PATTERNS
 
         print(f"Téléchargement {repo_id} -> {local_dir} ...")
         snapshot_download(
