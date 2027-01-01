@@ -137,6 +137,11 @@ def decode_calibrated_nlp_logits(
         failure_mode=FAILURE_MODE_LABELS[idx_f],
         subsystem=SUBSYSTEM_LABELS[idx_s],
         confidence=round(min(conf_u, conf_s, conf_f), 4),
+        confidences={
+            "urgency": round(conf_u, 4),
+            "subsystem": round(conf_s, 4),
+            "failure_mode": round(conf_f, 4),
+        },
     )
 
 
@@ -150,27 +155,33 @@ class BaseNLPPredictor(ABC):
 class MockNLPPredictor(BaseNLPPredictor):
     def predict(self, ticket_text: str) -> NLPOutput:
         low = ticket_text.lower()
+        confidence = 0.87
         if any(w in low for w in ("urgent", "arrêt", "arret", "court-circuit", "short", "critique")):
             urgency = UrgencyLevel.HIGH
         else:
             urgency = UrgencyLevel.MEDIUM
 
-        if any(w in low for w in ("perçage", "percage", "foret", "trou", "cnc")):
+        if any(w in low for w in ("contrôle périodique", "controle periodique", "routine", "rien à signaler")):
+            urgency = UrgencyLevel.LOW
+            subsystem = "general_pcb_line"
+            failure_mode = "no_fault_routine"
+        elif any(w in low for w in ("perçage", "percage", "foret", "trou", "cnc")):
             subsystem = "cnc_drilling"
             failure_mode = "missing_hole_drilling"
         elif any(w in low for w in ("gravure", "cuivre", "etch", "piste")):
             subsystem = "etching_line"
-            failure_mode = "copper_etching_defect"
+            failure_mode = "short_circuit" if "court-circuit" in low or "short" in low else "copper_etching_defect"
         else:
             subsystem = "aoi_inspection"
             failure_mode = "solder_mask_or_optical_fault"
+            confidence = 0.30  # aucun mot-clé reconnu
 
         return NLPOutput(
             raw_text=ticket_text,
             urgency=urgency,
             failure_mode=failure_mode,
             subsystem=subsystem,
-            confidence=0.87,
+            confidence=confidence,
         )
 
 

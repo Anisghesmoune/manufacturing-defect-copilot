@@ -22,7 +22,7 @@ from modules.vision.src.train_baseline import (
 
 
 def test_class_mapping_matches_core_schema() -> None:
-    schema_classes = tuple(sorted(c.value for c in PCBDefectClass))
+    schema_classes = tuple(sorted(c.value for c in PCBDefectClass if c is not PCBDefectClass.MISSING_HOLE))
     assert CLASS_NAMES == schema_classes
     assert len(CLASS_TO_IDX) == 7
     for name, idx in CLASS_TO_IDX.items():

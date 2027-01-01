@@ -2,12 +2,14 @@
 
 Usage :
     export HF_TOKEN=hf_xxx
-    python3 scripts/download_models.py --module vision
+    python3 scripts/download_models.py --module all
+    python3 scripts/download_models.py --check   # les fichiers présents sont-ils ceux de la démo ?
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 from pathlib import Path
 import sys
@@ -19,8 +21,10 @@ if str(REPO_ROOT) not in sys.path:
 from core.config import PROJECT_ROOT, load_config  # noqa: E402
 
 VISION_INFERENCE_PATTERNS = [
-    "efficientnet_b0_v2/efficientnet_b0.onnx",
-    "efficientnet_b0_v2/calibration.json",
+    "efficientnet_b0_v5/efficientnet_b0.onnx",
+    "efficientnet_b0_v5/calibration.json",
+    "yolo_defaut_v1/yolo.onnx",
+    "yolo_defaut_v1/yolo_calibration.json",
 ]
 
 NLP_INFERENCE_PATTERNS = [
@@ -31,21 +35,40 @@ NLP_INFERENCE_PATTERNS = [
 ]
 
 RAG_INFERENCE_PATTERNS = [
-    "pcb_sop_e5_small_v1/embedder_int8.onnx",
-    "pcb_sop_e5_small_v1/chunks.jsonl",
-    "pcb_sop_e5_small_v1/embeddings.npy",
-    "pcb_sop_e5_small_v1/sop_index.faiss",
-    "pcb_sop_e5_small_v1/index_meta.json",
-    "pcb_sop_e5_small_v1/tokenizer/tokenizer.json",
-    "pcb_sop_e5_small_v1/tokenizer/tokenizer_config.json",
+    "pcb_sop_v2_e5_small/embedder_int8.onnx",
+    "pcb_sop_v2_e5_small/chunks.jsonl",
+    "pcb_sop_v2_e5_small/embeddings.npy",
+    "pcb_sop_v2_e5_small/sop_index.faiss",
+    "pcb_sop_v2_e5_small/index_meta.json",
+    "pcb_sop_v2_e5_small/tokenizer/tokenizer.json",
+    "pcb_sop_v2_e5_small/tokenizer/tokenizer_config.json",
 ]
+
+
+def check_files(root: Path = PROJECT_ROOT) -> list[str]:
+    """Compare les modèles présents aux empreintes de la démo (`configs/models.sha256`)."""
+    problems = []
+    for line in (PROJECT_ROOT / "configs" / "models.sha256").read_text(encoding="utf-8").splitlines():
+        expected, name = line.split(maxsplit=1)
+        path = root / name
+        if not path.exists():
+            problems.append(f"absent : {name}")
+        elif hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            problems.append(f"autre version : {name}")
+    return problems
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Download versioned model artifacts from Hugging Face Hub.")
     parser.add_argument("--module", choices=["vision", "nlp", "rag", "llm", "all"], default="vision")
     parser.add_argument("--full", action="store_true", help="Télécharger tout le dépôt (y compris les .pt et plots)")
+    parser.add_argument("--check", action="store_true", help="Comparer les fichiers présents à ceux de la démo, sans télécharger")
     args = parser.parse_args()
+
+    if args.check:
+        problems = check_files()
+        print("\n".join(problems) or "[OK] mêmes fichiers que la démo")
+        sys.exit(bool(problems))
 
     from huggingface_hub import snapshot_download  # type: ignore[import-not-found]
 

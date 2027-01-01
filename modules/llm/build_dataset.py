@@ -62,7 +62,12 @@ from modules.llm.prompts import (  # noqa: E402
     format_target_report,
     validate_report_grounding,
 )
-from modules.vision.src.data.dataset import CLASS_NAMES  # noqa: E402
+
+# Classes des 420 exemples déjà utilisés pour entraîner le LLM. Elles sont figées ici :
+# le CNN a remplacé missing_hole par missing_pad après cet entraînement.
+CLASS_NAMES: tuple[str, ...] = (
+    "missing_hole", "mouse_bite", "normal_ok", "open_circuit", "short", "spur", "spurious_copper",
+)
 
 DEFECT_ONLY_CLASSES: tuple[str, ...] = tuple(c for c in CLASS_NAMES if c != "normal_ok")
 
@@ -1419,7 +1424,7 @@ def build_qlora_dataset(
     n_test = num_samples - n_train - n_val
     split_sizes = {"train": n_train, "val": n_val, "test": n_test}
 
-    system_prompt = build_system_prompt()
+    system_prompt = build_system_prompt(first_class="missing_hole")
     records_by_split: dict[str, list[dict[str, Any]]] = {"train": [], "val": [], "test": []}
     global_counter = 0
 

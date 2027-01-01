@@ -115,7 +115,7 @@ def test_summarize_split_predictions_tracks_parse_failure_rate() -> None:
         SampleRecord("p0", dummy_img, CLASS_TO_IDX["short"], "short"),
         SampleRecord("p1", dummy_img, CLASS_TO_IDX["spur"], "spur"),
         SampleRecord("p2", dummy_img, CLASS_TO_IDX["normal_ok"], "normal_ok"),
-        SampleRecord("p3", dummy_img, CLASS_TO_IDX["missing_hole"], "missing_hole"),
+        SampleRecord("p3", dummy_img, CLASS_TO_IDX["missing_pad"], "missing_pad"),
     ]
     preds = [
         parse_vlm_json_response('{"predicted_class": "short", "confidence": 0.95}'),

@@ -160,7 +160,7 @@ def build_guardrails(
     )
 
 
-def build_system_prompt() -> str:
+def build_system_prompt(first_class: str = "missing_pad") -> str:
     """Returns the locked System Prompt for Module 4 (Qwen QLoRA industrial report generator)."""
     schema_fields = list(FinalReport.model_fields.keys())
     fields_str = ", ".join(f'"{name}"' for name in schema_fields)
@@ -174,7 +174,7 @@ def build_system_prompt() -> str:
         "2. STRICT OUTPUT SCHEMA: Respond ONLY with a single valid JSON object matching `FinalReport` "
         f"(exact keys: {fields_str}):\n"
         "   - `event_summary` (string): Concise synthesis of the station/subsystem incident, ticket urgency, and AOI status.\n"
-        "   - `detected_defect` (string): Exact PCB class from `vision_output` (`missing_hole`, `mouse_bite`, `normal_ok`, "
+        f"   - `detected_defect` (string): Exact PCB class from `vision_output` (`{first_class}`, `mouse_bite`, `normal_ok`, "
         "`open_circuit`, `short`, `spur`, `spurious_copper`), French label, and calibrated confidence.\n"
         "   - `probable_root_cause` (string): Grounded root cause citing `[SOP-ID, Step X.Y]`, or explicit refusal if RAG is empty.\n"
         "   - `corrective_actions` (list[string]): Concrete actions; every SOP-derived item MUST cite `[SOP-ID, Step X.Y]`.\n"

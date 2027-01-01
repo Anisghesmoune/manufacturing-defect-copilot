@@ -21,7 +21,7 @@ from PIL import Image
 
 # Ordre canonique figé des 7 classes PCB (aligné sur core/schemas.py)
 CLASS_NAMES: tuple[str, ...] = (
-    "missing_hole",
+    "missing_pad",
     "mouse_bite",
     "normal_ok",
     "open_circuit",

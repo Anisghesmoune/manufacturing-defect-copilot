@@ -6,7 +6,7 @@ uvicorn[standard]>=0.30.0
 python-multipart>=0.0.9
 numpy>=1.26.0
 pillow>=10.3.0
-onnxruntime>=1.18.0
+onnxruntime==1.32.0  # version du PC de démonstration : une autre change les confiances du NLP INT8
 tokenizers>=0.19.0
 huggingface-hub>=0.23.0
 pytest>=8.2.0

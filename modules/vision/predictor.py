@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 import json
+import logging
 from pathlib import Path
 import time
 from typing import Any, Optional
@@ -13,14 +14,22 @@ from PIL import Image
 
 from core.config import PROJECT_ROOT
 from core.schemas import (
+    DefectRegion,
     PCBDefectClass,
     PCB_DEFECT_LABELS_FR,
+    severity_rank,
     TopKPrediction,
     VisionOutput,
 )
+from modules.vision.locator import BaseBoardLocator, FirstLocator, ReferenceBoardLocator
+from modules.vision.yolo_locator import YoloBoardLocator
+
+logger = logging.getLogger(__name__)
 
 # Constantes d'inférence autonomes (zéro dépendance aux scripts d'entraînement / pandas / torch)
-CLASS_NAMES: tuple[str, ...] = tuple(sorted(c.value for c in PCBDefectClass))
+CLASS_NAMES: tuple[str, ...] = tuple(
+    sorted(c.value for c in PCBDefectClass if c is not PCBDefectClass.MISSING_HOLE)
+)
 IMAGENET_MEAN: tuple[float, float, float] = (0.485, 0.456, 0.406)
 IMAGENET_STD: tuple[float, float, float] = (0.229, 0.224, 0.225)
 
@@ -52,6 +61,10 @@ def preprocess_pcb_image(image_path: str | Path, image_size: int = 224) -> np.nd
     """
     with Image.open(image_path) as im:
      rgb = im.convert("RGB").resize((image_size, image_size), Image.Resampling.BILINEAR)
+    return _to_tensor(rgb)
+
+
+def _to_tensor(rgb: Image.Image) -> np.ndarray:
     arr = np.asarray(rgb, dtype=np.float32) / 255.0   # pixels dans [0.0, 1.0], forme (H, W, 3)
     mean = np.array(IMAGENET_MEAN, dtype=np.float32).reshape(1, 1, 3)
     std = np.array(IMAGENET_STD, dtype=np.float32).reshape(1, 1, 3)
@@ -149,15 +162,22 @@ class ONNXVisionPredictor(BaseVisionPredictor):
         self.output_name = self.session.get_outputs()[0].name
 
     def predict(self, image_path: str | Path) -> VisionOutput:
-        t0 = time.perf_counter()
         path = Path(image_path)
-        tensor = preprocess_pcb_image(path, image_size=self.image_size)
+        return self._classify(preprocess_pcb_image(path, image_size=self.image_size), path.name)
+
+    def predict_crop(self, crop: Image.Image, image_id: str) -> VisionOutput:
+        """Classe un gros plan déjà découpé, réduit comme dans `build_patches.py`."""
+        patch = crop.convert("RGB").resize((self.image_size, self.image_size), Image.Resampling.BICUBIC)
+        return self._classify(_to_tensor(patch), image_id)
+
+    def _classify(self, tensor: np.ndarray, image_id: str) -> VisionOutput:
+        t0 = time.perf_counter()
         logits = self.session.run([self.output_name], {self.input_name: tensor})[0]
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
 
         return logits_to_vision_output(
             logits=np.asarray(logits, dtype=np.float32),
-            image_id=path.name,
+            image_id=image_id,
             model_version=self.model_version,
             temperature=self.temperature,
             review_threshold=self.review_threshold,
@@ -222,13 +242,69 @@ class MockVisionPredictor(BaseVisionPredictor):
             defect_label_fr=PCB_DEFECT_LABELS_FR[pred],
             is_defective=pred != PCBDefectClass.NORMAL_OK,
             confidence=conf,
-            confidence_calibrated=True,
+            confidence_calibrated=False,
             review_threshold=self.review_threshold,
             needs_human_review=conf < self.review_threshold,
             top_k=top_k,
             gradcam_overlay_path=None,
             inference_time_ms=elapsed_ms,
         )
+
+
+class UnknownBoardError(ValueError):
+    """Carte entière dont on n'a pas de photo saine : le CNN seul répondrait n'importe quoi."""
+
+
+class BoardVisionPredictor(BaseVisionPredictor):
+    """Accepte une carte entière ou un gros plan. Le localisateur trouve les zones, le CNN les nomme."""
+
+    def __init__(self, classifier: ONNXVisionPredictor, locator: BaseBoardLocator, max_closeup_px: int = 1000) -> None:
+        self.classifier = classifier
+        self.locator = locator
+        self.max_closeup_px = max_closeup_px
+        self.model_version = classifier.model_version
+
+    def predict(self, image_path: str | Path) -> VisionOutput:
+        path = Path(image_path)
+        with Image.open(path) as opened:
+            image = opened.convert("RGB")
+        t0 = time.perf_counter()
+        board = self.locator.locate(image)
+        locate_ms = round((time.perf_counter() - t0) * 1000.0, 1)
+        if board is None:
+            if max(image.size) > self.max_closeup_px:
+                raise UnknownBoardError(
+                    "Carte entière d'un modèle inconnu : ajouter la photo d'une carte saine de ce modèle, "
+                    "ou déposer un gros plan de la zone suspecte."
+                )
+            return self.classifier.predict(path)
+
+        answers = [self.classifier.predict_crop(image.crop(box), path.name) for box in board.boxes]
+        regions = [
+            DefectRegion(
+                box=box, defect_class=a.defect_class, defect_label_fr=a.defect_label_fr,
+                confidence=a.confidence,
+                # Le CNN nomme les zones, il ne les efface pas : une zone jugée normale reste à vérifier.
+                needs_human_review=a.needs_human_review or not a.is_defective,
+            )
+            for box, a in zip(board.boxes, answers)
+        ]
+        found = {
+            "located_by": board.method, "board_model": board.model, "image_size": image.size, "regions": regions, "locate_time_ms": locate_ms,
+            "inference_time_ms": round(sum(a.inference_time_ms for a in answers), 2),
+        }
+        if not answers:
+            return VisionOutput(
+                image_id=path.name, model_version=self.model_version, defect_class=PCBDefectClass.NORMAL_OK,
+                defect_label_fr=PCB_DEFECT_LABELS_FR[PCBDefectClass.NORMAL_OK], is_defective=False,
+                # Aucun écart avec la carte saine : conforme. YOLO, lui, manque des défauts : son silence ne libère pas la carte.
+                confidence=1.0 if board.method == "reference" else 0.0,
+                review_threshold=self.classifier.review_threshold, needs_human_review=board.method != "reference", **found,
+            )
+        # Zone principale : le défaut le plus grave, puis la réponse la plus sûre pour ce défaut.
+        main = min(answers, key=lambda a: (severity_rank(a.defect_class), -a.confidence))
+        # Une seule zone à vérifier suffit pour demander une revue, même si la zone principale est sûre.
+        return main.model_copy(update={**found, "needs_human_review": any(r.needs_human_review for r in regions)})
 
 
 def build_vision_predictor(config: dict[str, Any]) -> BaseVisionPredictor:
@@ -242,7 +318,7 @@ def build_vision_predictor(config: dict[str, Any]) -> BaseVisionPredictor:
 
     if onnx_path.exists():
         try:
-            return ONNXVisionPredictor(
+            classifier = ONNXVisionPredictor(
                 onnx_path=onnx_path,
                 calibration_path=cal_path if cal_path.exists() else None,
                 model_version=str(vcfg.get("model_version", "efficientnet_b0_pcb_v2")),
@@ -250,6 +326,21 @@ def build_vision_predictor(config: dict[str, Any]) -> BaseVisionPredictor:
                 top_k=int(vcfg.get("top_k", 3)),
                 default_threshold=float(vcfg.get("review_threshold", 0.71)),
             )
+            references = PROJECT_ROOT / str(vcfg.get("references_dir", "data/references"))
+            mode = vcfg.get("locator", "none")
+            if mode == "none":
+                return classifier
+            max_closeup_px = int(vcfg.get("max_closeup_px", 1000))
+            locator: BaseBoardLocator = ReferenceBoardLocator(references)
+            yolo_path = PROJECT_ROOT / str(vcfg.get("yolo_path", "models_artifacts/vision/yolo_defaut_v1/yolo.onnx"))
+            if mode == "reference_then_yolo" and yolo_path.exists():
+                yolo = YoloBoardLocator(yolo_path, yolo_path.with_name("yolo_calibration.json"), max_closeup_px=max_closeup_px)
+                locator = FirstLocator(locator, yolo)
+            elif mode == "reference_then_yolo":
+                logger.warning("YOLO absent (%s) : une carte sans photo saine sera refusée.", yolo_path)
+            elif mode != "reference":
+                raise ValueError(f"vision.locator inconnu : {mode}")
+            return BoardVisionPredictor(classifier, locator, max_closeup_px)
         except ImportError:
             pass
 

@@ -94,7 +94,7 @@ BASELINE_REFERENCES: dict[str, dict[str, Any]] = {
 }
 
 CLASS_DESCRIPTIONS: dict[str, str] = {
-    "missing_hole": "Circular or annular copper pad missing its drilled center plated through-hole.",
+    "missing_pad": "Copper pad around a hole that is absent, broken or partly etched away.",
     "mouse_bite": "Small semicircular notch, bite, or indentation eroded into the edge of a copper trace.",
     "normal_ok": "Defect-free PCB region with clean, intact copper traces, pads, and drilled holes.",
     "open_circuit": "Broken or interrupted copper trace with a visible gap severing electrical continuity.",

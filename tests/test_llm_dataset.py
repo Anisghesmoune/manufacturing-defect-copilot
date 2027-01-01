@@ -265,7 +265,8 @@ def test_dataset_100pct_schema_citation_grounding_and_parquet(
             )
             assert val_res.is_valid, f"Record {rec['id']} failed grounding: {val_res.errors}"
 
-    assert all_classes_seen == set(CLASS_NAMES)
+    # Les exemples du LLM gardent l'ancienne classe missing_hole.
+    assert all_classes_seen == set(CLASS_NAMES) - {"missing_pad"} | {"missing_hole"}
 
 
 def test_edge_and_refusal_categories_ratios_and_safety_rules(

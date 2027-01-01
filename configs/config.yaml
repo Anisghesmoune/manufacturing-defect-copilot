@@ -3,8 +3,16 @@ project:
   mvp_domain: "pcb"
   version: "0.1.0"
 
+runtime:
+  # false : l'API refuse de démarrer si les poids vision ou NLP manquent.
+  # INSPECTRA_DEMO=1 autorise les briques simulées, signalées à l'écran.
+  allow_simulated: false
+  reviews_db: "outputs/reviews.sqlite3"
+  max_image_mb: 15
+  max_ticket_chars: 2000
+
 pcb_classes:
-  missing_hole: "Trou manquant"
+  missing_pad: "Pastille absente"
   mouse_bite: "Morsure de souris"
   open_circuit: "Circuit ouvert"
   short: "Court-circuit"
@@ -14,14 +22,20 @@ pcb_classes:
 
 vision:
   model_name: "efficientnet_b0"
-  model_version: "efficientnet_b0_pcb_v2"
+  model_version: "efficientnet_b0_pcb_v5"
   input_size: 224
-  review_threshold: 0.71
+  review_threshold: 0.92
   top_k: 3
-  onnx_path: "models_artifacts/vision/efficientnet_b0_v2/efficientnet_b0.onnx"
-  checkpoint_path: "models_artifacts/vision/efficientnet_b0_v2/best_efficientnet_b0.pt"
-  calibration_path: "models_artifacts/vision/efficientnet_b0_v2/calibration.json"
+  onnx_path: "models_artifacts/vision/efficientnet_b0_v5/efficientnet_b0.onnx"
+  checkpoint_path: "models_artifacts/vision/efficientnet_b0_v5/best_efficientnet_b0.pt"
+  calibration_path: "models_artifacts/vision/efficientnet_b0_v5/calibration.json"
   gradcam_output_dir: "outputs/gradcam"
+  # Carte entière : zones trouvées en la comparant à la photo saine du même modèle (locator.py) ; sans photo saine, par YOLO.
+  # "reference" : sans YOLO, une carte inconnue est refusée. "none" : gros plans seulement.
+  locator: "reference_then_yolo"
+  yolo_path: "models_artifacts/vision/yolo_defaut_v1/yolo.onnx"  # son seuil est à côté, dans yolo_calibration.json
+  references_dir: "data/references"
+  max_closeup_px: 1000  # au-dessus, une photo est traitée comme une carte entière
 
 nlp:
   model_name: "xlm-roberta-base"
@@ -31,6 +45,8 @@ nlp:
   tokenizer_path: "models_artifacts/nlp/xlm_roberta_v2/tokenizer/tokenizer.json"
   calibration_path: "models_artifacts/nlp/xlm_roberta_v2/calibration_nlp.json"
   checkpoint_path: "models_artifacts/nlp/xlm_roberta_v2/best_nlp_transformer.pt"
+  min_confidence: 0.50  # en dessous, la ligne et la panne prédites ne guident pas la recherche
+  confirm_below: 0.70  # en dessous, la panne et l'urgence sont à confirmer ; même valeur dans ui/app.js
   urgency_levels: ["low", "medium", "high", "critical"]
   subsystems:
     - "aoi_inspection"
@@ -42,16 +58,26 @@ nlp:
 
 rag:
   vector_store: "faiss"
+  # `hybrid` : RAG hybride (index à construire, voir modules/rag/README.md). `demo` : recherche par mots.
+  backend: "hybrid"
+  passages_path: "data/sop/sop_passages_v2.json"  # sop_passages.json : les 45 anciennes, qui ont servi à entraîner le LLM
   embedding_model: "intfloat/multilingual-e5-small"
-  index_path: "models_artifacts/rag/pcb_sop_e5_small_v1"
-  top_k: 4
-  min_relevance_score: 0.78
+  index_path: "models_artifacts/rag/pcb_sop_v2_e5_small"
+  top_k: 5
+  min_relevance_score: 0.45  # recherche `demo` seulement
+  min_evidence: 6.3  # recherche `hybrid` : en dessous, un ticket sans image est jugé hors sujet
 
 llm:
   base_model: "Qwen/Qwen2.5-3B-Instruct"
   lora_adapter_path: "models_artifacts/llm/pcb_lora_adapter"
-  temperature: 0.1
-  max_new_tokens: 768
+  temperature: 0.0
+  max_new_tokens: 900
+  # Service local Ollama : 8 bits d'abord, 4 bits si le premier modèle n'est pas installé.
+  ollama_url: "http://127.0.0.1:11434"
+  ollama_models: ["qwen2.5:3b-instruct-q8_0", "qwen2.5:3b-instruct-q4_K_M"]
+  context_tokens: 4096
+  timeout_s: 180
+  report_language: "fr"  # "fr" ou "en" : langue de la page, du rapport et des passages SOP. INSPECTRA_LANG passe avant.
 
 huggingface:
   org: "inspectra"

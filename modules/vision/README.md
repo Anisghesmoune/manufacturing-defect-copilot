@@ -3,7 +3,7 @@
 Feuille de route complète : [Module_Vision_CNN_PCB_Etapes.pdf](../../Module_Vision_CNN_PCB_Etapes.pdf) — **Étapes 1 à 8 complètes**.
 
 ## Classes cibles (7)
-`missing_hole`, `mouse_bite`, `normal_ok`, `open_circuit`, `short`, `spur`, `spurious_copper`.
+`missing_pad`, `mouse_bite`, `normal_ok`, `open_circuit`, `short`, `spur`, `spurious_copper`.
 
 ---
 
