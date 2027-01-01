@@ -19,6 +19,7 @@ data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
+data/llm_dataset/*
 models_artifacts/*
 !models_artifacts/.gitkeep
 outputs/*
