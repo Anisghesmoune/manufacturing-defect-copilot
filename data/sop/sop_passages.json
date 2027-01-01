@@ -1,0 +1,2087 @@
+[
+  {
+    "doc_id": "SOP-PCB-01",
+    "source_title": "IPC-A-610 Copper Etching — Inter-Trace Bridge Diagnosis & Rework",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: insufficient copper removal during chemical etching caused by elevated conveyor speed or depleted cupric chloride specific gravity. Inspect the bridged conductors under 20x stereo magnification and audit etching chamber specific gravity (target 1.28–1.32) plus conveyor speed logs.",
+    "kind": "technical",
+    "defect_class": "short",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "under_etch_copper_bridge",
+      "etchant_conveyor_overspeed"
+    ],
+    "source_title_fr": "Gravure cuivre : diagnostic et retouche des ponts entre pistes",
+    "content_fr": "Cause probable : retrait insuffisant du cuivre pendant la gravure chimique, dû à une vitesse de convoyeur trop élevée ou à une densité trop faible du chlorure cuivrique. Inspecter les pistes pontées sous loupe binoculaire 20x et contrôler la densité du bain de gravure (cible 1,28 à 1,32) ainsi que l'historique de vitesse du convoyeur."
+  },
+  {
+    "doc_id": "SOP-PCB-01",
+    "source_title": "IPC-A-610 Copper Etching — Inter-Trace Bridge Diagnosis & Rework",
+    "step_ref": "Step 3.1",
+    "content": "Sever isolated narrow copper bridges (<0.15 mm) on inner/outer signal traces using a calibrated micro-scalpel fixture and verify >10 MOhm isolation via flying-probe test.",
+    "kind": "technical",
+    "defect_class": "short",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "under_etch_copper_bridge",
+      "etchant_conveyor_overspeed"
+    ],
+    "source_title_fr": "Gravure cuivre : diagnostic et retouche des ponts entre pistes",
+    "content_fr": "Couper les ponts de cuivre étroits et isolés (<0,15 mm) sur les pistes internes ou externes avec un micro-scalpel calibré, puis vérifier une isolation >10 MOhm au test à sondes mobiles."
+  },
+  {
+    "doc_id": "SOP-PCB-01",
+    "source_title": "IPC-A-610 Copper Etching — Inter-Trace Bridge Diagnosis & Rework",
+    "step_ref": "Step 3.2",
+    "content": "Quarantine the production lot for Material Review Board (MRB) disposition if bridging affects more than 2% of panels or power-plane clearances.",
+    "kind": "technical",
+    "defect_class": "short",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "under_etch_copper_bridge",
+      "etchant_conveyor_overspeed"
+    ],
+    "source_title_fr": "Gravure cuivre : diagnostic et retouche des ponts entre pistes",
+    "content_fr": "Mettre le lot en quarantaine pour décision de la commission MRB si les ponts touchent plus de 2 % des panneaux ou les isolements des plans d'alimentation."
+  },
+  {
+    "doc_id": "SOP-PCB-02",
+    "source_title": "Reflow Line Fine-Pitch Pad Bridging & Stencil Wipe Protocol",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: solder paste slump and stencil underside smearing during preheat soak creating conductive bridges across fine-pitch pads. Cross-check reflow preheat ramp rate (1.2–1.8 C/s) and stencil under-wipe frequency against fine-pitch pad bridge coordinates reported by AOI.",
+    "kind": "technical",
+    "defect_class": "short",
+    "subsystems": [
+      "reflow_oven"
+    ],
+    "failure_modes": [
+      "solder_paste_slump_bridge",
+      "stencil_aperture_smearing"
+    ],
+    "source_title_fr": "Four de refusion : ponts entre plages à pas fin et nettoyage du pochoir",
+    "content_fr": "Cause probable : affaissement de la pâte à braser et bavure sous le pochoir pendant le préchauffage, qui créent des ponts conducteurs entre plages à pas fin. Comparer la rampe de préchauffage (1,2 à 1,8 C/s) et la fréquence de nettoyage du pochoir avec les coordonnées des ponts signalées par l'AOI."
+  },
+  {
+    "doc_id": "SOP-PCB-02",
+    "source_title": "Reflow Line Fine-Pitch Pad Bridging & Stencil Wipe Protocol",
+    "step_ref": "Step 3.1",
+    "content": "Remove excess conductive bridge material using temperature-regulated desoldering braid at 330 C max dwell 3 s and re-verify pad-to-pad electrical open status.",
+    "kind": "technical",
+    "defect_class": "short",
+    "subsystems": [
+      "reflow_oven"
+    ],
+    "failure_modes": [
+      "solder_paste_slump_bridge",
+      "stencil_aperture_smearing"
+    ],
+    "source_title_fr": "Four de refusion : ponts entre plages à pas fin et nettoyage du pochoir",
+    "content_fr": "Retirer l'excès de matière conductrice avec une tresse à dessouder régulée à 330 C pendant 3 s au maximum, puis vérifier l'isolement entre plages."
+  },
+  {
+    "doc_id": "SOP-PCB-02",
+    "source_title": "Reflow Line Fine-Pitch Pad Bridging & Stencil Wipe Protocol",
+    "step_ref": "Step 3.2",
+    "content": "Trigger immediate stencil underside dry-vacuum wipe cycle and hold consecutive panels until three successive first-article boards clear AOI.",
+    "kind": "technical",
+    "defect_class": "short",
+    "subsystems": [
+      "reflow_oven"
+    ],
+    "failure_modes": [
+      "solder_paste_slump_bridge",
+      "stencil_aperture_smearing"
+    ],
+    "source_title_fr": "Four de refusion : ponts entre plages à pas fin et nettoyage du pochoir",
+    "content_fr": "Lancer immédiatement un nettoyage à sec sous vide du pochoir et retenir les panneaux suivants jusqu'à trois premières pièces consécutives validées par l'AOI."
+  },
+  {
+    "doc_id": "SOP-PCB-03",
+    "source_title": "Photoresist Developing & Solder Mask Dam Integrity Control",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: unstripped photoresist scum between adjacent pads preventing etchant penetration and leaving a conductive copper filament. Measure developer carbonate concentration and nozzle manifold pressure (1.8–2.2 bar) to confirm complete resist clearing in narrow channels.",
+    "kind": "technical",
+    "defect_class": "short",
+    "subsystems": [
+      "solder_mask"
+    ],
+    "failure_modes": [
+      "photoresist_developer_residue_short",
+      "mask_dam_collapse"
+    ],
+    "source_title_fr": "Développement de la résine et intégrité des barrières de vernis épargne",
+    "content_fr": "Cause probable : résidus de résine non développée entre plages voisines, qui bloquent la gravure et laissent un filament de cuivre conducteur. Mesurer la concentration en carbonate du révélateur et la pression des buses (1,8 à 2,2 bar) pour confirmer le dégagement complet de la résine dans les canaux étroits."
+  },
+  {
+    "doc_id": "SOP-PCB-03",
+    "source_title": "Photoresist Developing & Solder Mask Dam Integrity Control",
+    "step_ref": "Step 3.1",
+    "content": "Perform localized precision micro-milling of the residual copper filament, clean substrate debris with lint-free isopropyl swab, and confirm dielectric spacing per IPC-A-610.",
+    "kind": "technical",
+    "defect_class": "short",
+    "subsystems": [
+      "solder_mask"
+    ],
+    "failure_modes": [
+      "photoresist_developer_residue_short",
+      "mask_dam_collapse"
+    ],
+    "source_title_fr": "Développement de la résine et intégrité des barrières de vernis épargne",
+    "content_fr": "Micro-fraiser localement le filament de cuivre résiduel, nettoyer le substrat avec un tampon non pelucheux imbibé d'isopropanol et confirmer l'espacement diélectrique selon IPC-A-610."
+  },
+  {
+    "doc_id": "SOP-PCB-03",
+    "source_title": "Photoresist Developing & Solder Mask Dam Integrity Control",
+    "step_ref": "Step 3.2",
+    "content": "Route panels with missing solder mask dams on <0.4 mm pitch IC footprints to quality hold tag Q-SM-03 for engineering disposition.",
+    "kind": "technical",
+    "defect_class": "short",
+    "subsystems": [
+      "solder_mask"
+    ],
+    "failure_modes": [
+      "photoresist_developer_residue_short",
+      "mask_dam_collapse"
+    ],
+    "source_title_fr": "Développement de la résine et intégrité des barrières de vernis épargne",
+    "content_fr": "Diriger les panneaux sans barrière de vernis sur les empreintes de pas <0,4 mm vers la retenue qualité Q-SM-03 pour décision de l'ingénierie."
+  },
+  {
+    "doc_id": "SOP-PCB-04",
+    "source_title": "AOI Conductor Short Verification & Micro-Isolation Procedure",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: conductive copper webbing across adjacent routing channels linked to wave/etching process drift flagged at optical inspection. Confirm electrical continuity across the flagged trace pair with a 4-wire Kelvin micro-probe and measure minimum remaining conductor spacing.",
+    "kind": "technical",
+    "defect_class": "short",
+    "subsystems": [
+      "aoi_inspection"
+    ],
+    "failure_modes": [
+      "aoi_verified_conductor_bridge",
+      "wave_solder_webbing_short"
+    ],
+    "source_title_fr": "AOI : vérification des courts-circuits et micro-isolation",
+    "content_fr": "Cause probable : voile de cuivre conducteur entre canaux de routage voisins, lié à une dérive du procédé de vague ou de gravure et signalé au contrôle optique. Confirmer la continuité électrique entre les deux pistes signalées avec une micro-sonde Kelvin 4 fils et mesurer l'espacement minimal restant."
+  },
+  {
+    "doc_id": "SOP-PCB-04",
+    "source_title": "AOI Conductor Short Verification & Micro-Isolation Procedure",
+    "step_ref": "Step 3.1",
+    "content": "Excise the unintended metallic bridge using precision optical rework tooling without gouging the FR-4 laminate and re-scan the patch on AOI.",
+    "kind": "technical",
+    "defect_class": "short",
+    "subsystems": [
+      "aoi_inspection"
+    ],
+    "failure_modes": [
+      "aoi_verified_conductor_bridge",
+      "wave_solder_webbing_short"
+    ],
+    "source_title_fr": "AOI : vérification des courts-circuits et micro-isolation",
+    "content_fr": "Retirer le pont métallique avec un outillage optique de précision sans entailler le stratifié FR-4, puis repasser la zone à l'AOI."
+  },
+  {
+    "doc_id": "SOP-PCB-04",
+    "source_title": "AOI Conductor Short Verification & Micro-Isolation Procedure",
+    "step_ref": "Step 3.2",
+    "content": "Segregate batch traveller cards showing recurrent bridging at identical XY panel coordinates and notify process engineering.",
+    "kind": "technical",
+    "defect_class": "short",
+    "subsystems": [
+      "aoi_inspection"
+    ],
+    "failure_modes": [
+      "aoi_verified_conductor_bridge",
+      "wave_solder_webbing_short"
+    ],
+    "source_title_fr": "AOI : vérification des courts-circuits et micro-isolation",
+    "content_fr": "Isoler les fiches suiveuses des lots qui montrent des ponts répétés aux mêmes coordonnées XY et prévenir l'ingénierie procédé."
+  },
+  {
+    "doc_id": "SOP-PCB-05",
+    "source_title": "Outer-Layer Pattern Plating Overgrowth & Short Disposition",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: excessive current density during pattern electroplating causing lateral copper mushrooming over dry-film sidewalls until adjacent traces touch. Audit rectifier current-density logs on plating cell B and measure trace cross-section overhang under 40x metallurgical microscope.",
+    "kind": "technical",
+    "defect_class": "short",
+    "subsystems": [
+      "general_pcb_line"
+    ],
+    "failure_modes": [
+      "outer_layer_plating_overgrowth_short",
+      "pattern_plate_bridging"
+    ],
+    "source_title_fr": "Couches externes : surcroissance de métallisation et courts-circuits",
+    "content_fr": "Cause probable : densité de courant excessive pendant la métallisation, qui fait déborder le cuivre par-dessus le film sec jusqu'au contact entre pistes voisines. Contrôler l'historique de densité de courant du redresseur de la cellule B et mesurer le débord de la piste au microscope métallurgique 40x."
+  },
+  {
+    "doc_id": "SOP-PCB-05",
+    "source_title": "Outer-Layer Pattern Plating Overgrowth & Short Disposition",
+    "step_ref": "Step 3.1",
+    "content": "Trim single-point lateral copper bridges on non-impedance-critical traces using controlled micro-ablation and validate netlist isolation.",
+    "kind": "technical",
+    "defect_class": "short",
+    "subsystems": [
+      "general_pcb_line"
+    ],
+    "failure_modes": [
+      "outer_layer_plating_overgrowth_short",
+      "pattern_plate_bridging"
+    ],
+    "source_title_fr": "Couches externes : surcroissance de métallisation et courts-circuits",
+    "content_fr": "Retirer par micro-ablation contrôlée les ponts de cuivre ponctuels sur les pistes sans impédance critique, puis valider l'isolement de la netlist."
+  },
+  {
+    "doc_id": "SOP-PCB-05",
+    "source_title": "Outer-Layer Pattern Plating Overgrowth & Short Disposition",
+    "step_ref": "Step 3.2",
+    "content": "Reject and scrap controlled-impedance differential pairs exhibiting plating overgrowth shorts; escalate lot summary to MRB.",
+    "kind": "technical",
+    "defect_class": "short",
+    "subsystems": [
+      "general_pcb_line"
+    ],
+    "failure_modes": [
+      "outer_layer_plating_overgrowth_short",
+      "pattern_plate_bridging"
+    ],
+    "source_title_fr": "Couches externes : surcroissance de métallisation et courts-circuits",
+    "content_fr": "Rejeter et mettre au rebut les paires différentielles à impédance contrôlée court-circuitées par surcroissance, puis transmettre le bilan du lot à la commission MRB."
+  },
+  {
+    "doc_id": "SOP-PCB-06",
+    "source_title": "Chemical Etching Over-Etch Trace Break & Continuity Audit",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: localized over-etching from excessive bath temperature (>54 C) or resist voiding that dissolved the copper conductor across its full width. Verify etching bath temperature controller logs (nominal 48–52 C) and measure gap length across the severed copper conductor under 25x magnification.",
+    "kind": "technical",
+    "defect_class": "open_circuit",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "over_etching_trace_break",
+      "etchant_temperature_excursion"
+    ],
+    "source_title_fr": "Gravure chimique : pistes coupées par surgravure et contrôle de continuité",
+    "content_fr": "Cause probable : surgravure locale due à une température de bain excessive (>54 C) ou à un manque de résine, qui a dissous le conducteur sur toute sa largeur. Vérifier l'historique du régulateur de température du bain (nominal 48 à 52 C) et mesurer la longueur de la coupure sous grossissement 25x."
+  },
+  {
+    "doc_id": "SOP-PCB-06",
+    "source_title": "Chemical Etching Over-Etch Trace Break & Continuity Audit",
+    "step_ref": "Step 3.1",
+    "content": "Classify full-width copper trace breaks on production multilayer boards as non-repairable per IPC-A-610 Class 3, tag panel NCMR-ET-06, and adjust etchant dosing.",
+    "kind": "technical",
+    "defect_class": "open_circuit",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "over_etching_trace_break",
+      "etchant_temperature_excursion"
+    ],
+    "source_title_fr": "Gravure chimique : pistes coupées par surgravure et contrôle de continuité",
+    "content_fr": "Classer les pistes coupées sur toute leur largeur comme non réparables selon IPC-A-610 classe 3, étiqueter le panneau NCMR-ET-06 et ajuster le dosage du bain."
+  },
+  {
+    "doc_id": "SOP-PCB-06",
+    "source_title": "Chemical Etching Over-Etch Trace Break & Continuity Audit",
+    "step_ref": "Step 3.2",
+    "content": "Sample 15 panels from the affected etching basket to verify trace width retention stays above 80% of Gerber design nominal.",
+    "kind": "technical",
+    "defect_class": "open_circuit",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "over_etching_trace_break",
+      "etchant_temperature_excursion"
+    ],
+    "source_title_fr": "Gravure chimique : pistes coupées par surgravure et contrôle de continuité",
+    "content_fr": "Prélever 15 panneaux du panier de gravure concerné et vérifier que la largeur des pistes reste au-dessus de 80 % du nominal Gerber."
+  },
+  {
+    "doc_id": "SOP-PCB-07",
+    "source_title": "Photolithography Resist Scratch & Open Conductor Control",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: mechanical scratch in the exposed dry-film photoresist prior to etching exposing bare trace copper to complete dissolution. Inspect the Mylar phototool and laminator pinch rollers for embedded particulate scratches matching the open-circuit XY location.",
+    "kind": "technical",
+    "defect_class": "open_circuit",
+    "subsystems": [
+      "solder_mask"
+    ],
+    "failure_modes": [
+      "photoresist_scratch_open",
+      "phototool_scratch_void"
+    ],
+    "source_title_fr": "Photolithographie : rayures de résine et conducteurs ouverts",
+    "content_fr": "Cause probable : rayure mécanique du film sec exposé avant la gravure, qui laisse le cuivre de la piste nu et entièrement dissous. Inspecter le film Mylar et les rouleaux du laminateur à la recherche de particules incrustées correspondant à la position XY du circuit ouvert."
+  },
+  {
+    "doc_id": "SOP-PCB-07",
+    "source_title": "Photolithography Resist Scratch & Open Conductor Control",
+    "step_ref": "Step 3.1",
+    "content": "Clean or replace damaged phototool film immediately, quarantine open-trace panels in red hold bin, and confirm 4-wire netlist continuity on replacement first-article.",
+    "kind": "technical",
+    "defect_class": "open_circuit",
+    "subsystems": [
+      "solder_mask"
+    ],
+    "failure_modes": [
+      "photoresist_scratch_open",
+      "phototool_scratch_void"
+    ],
+    "source_title_fr": "Photolithographie : rayures de résine et conducteurs ouverts",
+    "content_fr": "Nettoyer ou remplacer immédiatement le film endommagé, placer les panneaux à piste ouverte dans le bac rouge et confirmer la continuité 4 fils sur la nouvelle première pièce."
+  },
+  {
+    "doc_id": "SOP-PCB-07",
+    "source_title": "Photolithography Resist Scratch & Open Conductor Control",
+    "step_ref": "Step 3.2",
+    "content": "For prototype Class 1/2 engineering builds only, submit jumper-wire repair request to MRB under IPC-7711/7721 trace-splice procedure.",
+    "kind": "technical",
+    "defect_class": "open_circuit",
+    "subsystems": [
+      "solder_mask"
+    ],
+    "failure_modes": [
+      "photoresist_scratch_open",
+      "phototool_scratch_void"
+    ],
+    "source_title_fr": "Photolithographie : rayures de résine et conducteurs ouverts",
+    "content_fr": "Pour les prototypes de classe 1 ou 2 seulement, soumettre à la commission MRB une demande de réparation par fil selon la procédure IPC-7711/7721."
+  },
+  {
+    "doc_id": "SOP-PCB-08",
+    "source_title": "In-Line Conveyor Handling Gouge & Severed Trace Protocol",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: mechanical abrasion from misaligned conveyor edge guides gouging through outer-layer copper foil. Examine laminate surface at the severed conductor for linear mechanical scoring and check conveyor rail clearance gauge along transfer zone C.",
+    "kind": "technical",
+    "defect_class": "open_circuit",
+    "subsystems": [
+      "general_pcb_line"
+    ],
+    "failure_modes": [
+      "handling_gouge_trace_fracture",
+      "conveyor_guide_scrape_open"
+    ],
+    "source_title_fr": "Convoyage : éraflures de manipulation et pistes sectionnées",
+    "content_fr": "Cause probable : abrasion mécanique par des guides de convoyeur mal alignés, qui entaillent le cuivre des couches externes. Examiner la surface du stratifié au niveau de la piste coupée à la recherche de rayures linéaires et contrôler le jeu des rails du convoyeur en zone de transfert C."
+  },
+  {
+    "doc_id": "SOP-PCB-08",
+    "source_title": "In-Line Conveyor Handling Gouge & Severed Trace Protocol",
+    "step_ref": "Step 3.1",
+    "content": "Re-align conveyor guide rails to +1.5 mm panel clearance, segregate mechanically scored boards, and perform full netlist flying-probe test on trailing panels.",
+    "kind": "technical",
+    "defect_class": "open_circuit",
+    "subsystems": [
+      "general_pcb_line"
+    ],
+    "failure_modes": [
+      "handling_gouge_trace_fracture",
+      "conveyor_guide_scrape_open"
+    ],
+    "source_title_fr": "Convoyage : éraflures de manipulation et pistes sectionnées",
+    "content_fr": "Réaligner les rails du convoyeur à +1,5 mm de jeu, isoler les cartes éraflées et tester toute la netlist à sondes mobiles sur les panneaux suivants."
+  },
+  {
+    "doc_id": "SOP-PCB-08",
+    "source_title": "In-Line Conveyor Handling Gouge & Severed Trace Protocol",
+    "step_ref": "Step 3.2",
+    "content": "Log mechanical handling open-circuit count into SPC chart Line-Transfer-08 and escalate to maintenance if consecutive defects exceed 2 panels.",
+    "kind": "technical",
+    "defect_class": "open_circuit",
+    "subsystems": [
+      "general_pcb_line"
+    ],
+    "failure_modes": [
+      "handling_gouge_trace_fracture",
+      "conveyor_guide_scrape_open"
+    ],
+    "source_title_fr": "Convoyage : éraflures de manipulation et pistes sectionnées",
+    "content_fr": "Enregistrer le nombre de circuits ouverts par manipulation dans la carte SPC Line-Transfer-08 et prévenir la maintenance au-delà de 2 panneaux consécutifs."
+  },
+  {
+    "doc_id": "SOP-PCB-09",
+    "source_title": "Reflow Thermal Stress Trace-to-Pad Neck Fracture Diagnosis",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: rapid post-reflow cooling gradient inducing tensile fracture at an already necked trace-to-pad junction. Measure electrical resistance across the suspect trace-pad neck via Kelvin probe and review reflow cooling zone fan speed settings.",
+    "kind": "technical",
+    "defect_class": "open_circuit",
+    "subsystems": [
+      "reflow_oven"
+    ],
+    "failure_modes": [
+      "thermal_stress_pad_neck_open",
+      "reflow_foil_microcrack"
+    ],
+    "source_title_fr": "Refusion : rupture thermique au raccord entre piste et plage",
+    "content_fr": "Cause probable : refroidissement trop rapide après refusion, qui provoque une rupture en traction à la jonction déjà amincie entre piste et plage. Mesurer la résistance électrique du raccord suspect à la sonde Kelvin et contrôler la vitesse des ventilateurs de la zone de refroidissement."
+  },
+  {
+    "doc_id": "SOP-PCB-09",
+    "source_title": "Reflow Thermal Stress Trace-to-Pad Neck Fracture Diagnosis",
+    "step_ref": "Step 3.1",
+    "content": "Moderate cooling zone ramp below -3.0 C/s, isolate panels failing >0.5 Ohm trace continuity threshold, and route defective units to MRB review.",
+    "kind": "technical",
+    "defect_class": "open_circuit",
+    "subsystems": [
+      "reflow_oven"
+    ],
+    "failure_modes": [
+      "thermal_stress_pad_neck_open",
+      "reflow_foil_microcrack"
+    ],
+    "source_title_fr": "Refusion : rupture thermique au raccord entre piste et plage",
+    "content_fr": "Ramener la rampe de refroidissement sous -3,0 C/s, isoler les panneaux au-dessus du seuil de continuité de 0,5 Ohm et envoyer les unités défectueuses à la commission MRB."
+  },
+  {
+    "doc_id": "SOP-PCB-09",
+    "source_title": "Reflow Thermal Stress Trace-to-Pad Neck Fracture Diagnosis",
+    "step_ref": "Step 3.2",
+    "content": "Flag CAD teardrop fillet enhancement request with PCB layout engineering if neck fractures recur at identical pad transitions.",
+    "kind": "technical",
+    "defect_class": "open_circuit",
+    "subsystems": [
+      "reflow_oven"
+    ],
+    "failure_modes": [
+      "thermal_stress_pad_neck_open",
+      "reflow_foil_microcrack"
+    ],
+    "source_title_fr": "Refusion : rupture thermique au raccord entre piste et plage",
+    "content_fr": "Demander à l'équipe de routage un renfort en goutte d'eau si les ruptures se répètent aux mêmes raccords."
+  },
+  {
+    "doc_id": "SOP-PCB-10",
+    "source_title": "AOI Optical Discontinuity Triage & Flying-Probe Confirmation",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: complete copper gap interrupting signal trace continuity confirmed by high-contrast optical profilometry. Cross-verify AOI open-circuit defect coordinates against CAD Gerber netlist and confirm electrical open (>100 MOhm) on flying-probe station.",
+    "kind": "technical",
+    "defect_class": "open_circuit",
+    "subsystems": [
+      "aoi_inspection"
+    ],
+    "failure_modes": [
+      "aoi_trace_discontinuity",
+      "fine_line_etch_gap"
+    ],
+    "source_title_fr": "AOI : tri des discontinuités optiques et confirmation à sondes mobiles",
+    "content_fr": "Cause probable : coupure complète du cuivre interrompant la piste de signal, confirmée par profilométrie optique à fort contraste. Comparer les coordonnées AOI du circuit ouvert avec la netlist Gerber et confirmer l'ouverture électrique (>100 MOhm) au poste à sondes mobiles."
+  },
+  {
+    "doc_id": "SOP-PCB-10",
+    "source_title": "AOI Optical Discontinuity Triage & Flying-Probe Confirmation",
+    "step_ref": "Step 3.1",
+    "content": "Mark verified open-circuit unit as rejected in MES traceability system, isolate upstream etching/imaging lot, and audit last 25 panels for line-width loss.",
+    "kind": "technical",
+    "defect_class": "open_circuit",
+    "subsystems": [
+      "aoi_inspection"
+    ],
+    "failure_modes": [
+      "aoi_trace_discontinuity",
+      "fine_line_etch_gap"
+    ],
+    "source_title_fr": "AOI : tri des discontinuités optiques et confirmation à sondes mobiles",
+    "content_fr": "Marquer l'unité comme rejetée dans la traçabilité MES, isoler le lot de gravure ou d'imagerie en amont et contrôler la largeur des pistes sur les 25 derniers panneaux."
+  },
+  {
+    "doc_id": "SOP-PCB-10",
+    "source_title": "AOI Optical Discontinuity Triage & Flying-Probe Confirmation",
+    "step_ref": "Step 3.2",
+    "content": "Escalate lot hold to process engineering whenever two or more boards within the same template lot fail continuity on identical nets.",
+    "kind": "technical",
+    "defect_class": "open_circuit",
+    "subsystems": [
+      "aoi_inspection"
+    ],
+    "failure_modes": [
+      "aoi_trace_discontinuity",
+      "fine_line_etch_gap"
+    ],
+    "source_title_fr": "AOI : tri des discontinuités optiques et confirmation à sondes mobiles",
+    "content_fr": "Demander la retenue du lot à l'ingénierie procédé dès que deux cartes du même lot échouent en continuité sur les mêmes nets."
+  },
+  {
+    "doc_id": "SOP-PCB-11",
+    "source_title": "CNC Drilling Broken Micro-Bit Detection & Un-Drilled Pad Audit",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: premature carbide micro-drill breakage undetected between laser tool-length checks leaving subsequent annular pads un-drilled. Audit CNC spindle laser tool-breakage sensor logs, verify hit-count limit on the assigned tool magazine slot, and count un-drilled pads on the panel stack.",
+    "kind": "technical",
+    "defect_class": "missing_hole",
+    "subsystems": [
+      "cnc_drilling"
+    ],
+    "failure_modes": [
+      "broken_cnc_drill_bit",
+      "spindle_tool_drop_missing_via"
+    ],
+    "source_title_fr": "Perçage CNC : foret cassé et plages non percées",
+    "content_fr": "Cause probable : rupture prématurée du micro-foret en carbure, non détectée entre deux contrôles laser de longueur, qui laisse les plages suivantes non percées. Contrôler l'historique du capteur laser de casse d'outil, vérifier la limite de perçages du logement concerné et compter les plages non percées de la pile."
+  },
+  {
+    "doc_id": "SOP-PCB-11",
+    "source_title": "CNC Drilling Broken Micro-Bit Detection & Un-Drilled Pad Audit",
+    "step_ref": "Step 3.1",
+    "content": "Replace the fractured carbide drill bit, recalibrate spindle Z-depth zero, and quarantine all panels in the affected drill stack prior to copper electroless plating.",
+    "kind": "technical",
+    "defect_class": "missing_hole",
+    "subsystems": [
+      "cnc_drilling"
+    ],
+    "failure_modes": [
+      "broken_cnc_drill_bit",
+      "spindle_tool_drop_missing_via"
+    ],
+    "source_title_fr": "Perçage CNC : foret cassé et plages non percées",
+    "content_fr": "Remplacer le foret cassé, recalibrer le zéro Z de la broche et mettre en quarantaine tous les panneaux de la pile avant la métallisation chimique du cuivre."
+  },
+  {
+    "doc_id": "SOP-PCB-11",
+    "source_title": "CNC Drilling Broken Micro-Bit Detection & Un-Drilled Pad Audit",
+    "step_ref": "Step 3.2",
+    "content": "Note that post-plating panels missing plated through-holes cannot be re-drilled without losing barrel metallization and must be dispositioned via MRB.",
+    "kind": "technical",
+    "defect_class": "missing_hole",
+    "subsystems": [
+      "cnc_drilling"
+    ],
+    "failure_modes": [
+      "broken_cnc_drill_bit",
+      "spindle_tool_drop_missing_via"
+    ],
+    "source_title_fr": "Perçage CNC : foret cassé et plages non percées",
+    "content_fr": "Ne pas repercer les panneaux déjà métallisés auxquels il manque des trous, car la métallisation serait perdue ; les soumettre à la commission MRB."
+  },
+  {
+    "doc_id": "SOP-PCB-12",
+    "source_title": "Excellon NC Drill Program Verification & First-Article Backlight Check",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: omitted tool callout or suppressed drill table aperture in the Excellon NC drill program causing an entire hole diameter group to be skipped. Compare CNC controller Excellon drill program checksum against approved CAM release rev and inspect panel over collimated backlight table.",
+    "kind": "technical",
+    "defect_class": "missing_hole",
+    "subsystems": [
+      "cnc_drilling"
+    ],
+    "failure_modes": [
+      "excellon_program_tool_skip",
+      "nc_drill_file_omission"
+    ],
+    "source_title_fr": "Programme de perçage Excellon : vérification et première pièce",
+    "content_fr": "Cause probable : appel d'outil omis ou ouverture supprimée dans le programme de perçage Excellon, qui fait sauter tout un groupe de diamètres. Comparer la somme de contrôle du programme de perçage avec la version CAM approuvée et inspecter le panneau sur table rétroéclairée."
+  },
+  {
+    "doc_id": "SOP-PCB-12",
+    "source_title": "Excellon NC Drill Program Verification & First-Article Backlight Check",
+    "step_ref": "Step 3.1",
+    "content": "Reload validated CAM drill file onto CNC controller, execute single-panel dry-run verification on scrap coupon, and route unplated panels for secondary recovery drilling.",
+    "kind": "technical",
+    "defect_class": "missing_hole",
+    "subsystems": [
+      "cnc_drilling"
+    ],
+    "failure_modes": [
+      "excellon_program_tool_skip",
+      "nc_drill_file_omission"
+    ],
+    "source_title_fr": "Programme de perçage Excellon : vérification et première pièce",
+    "content_fr": "Recharger le fichier CAM validé sur la commande CNC, faire un essai à blanc sur un coupon de rebut et diriger les panneaux non métallisés vers un perçage de reprise."
+  },
+  {
+    "doc_id": "SOP-PCB-12",
+    "source_title": "Excellon NC Drill Program Verification & First-Article Backlight Check",
+    "step_ref": "Step 3.2",
+    "content": "Freeze batch release in MES if panels have already entered desmear or electroless copper deposition with missing component holes.",
+    "kind": "technical",
+    "defect_class": "missing_hole",
+    "subsystems": [
+      "cnc_drilling"
+    ],
+    "failure_modes": [
+      "excellon_program_tool_skip",
+      "nc_drill_file_omission"
+    ],
+    "source_title_fr": "Programme de perçage Excellon : vérification et première pièce",
+    "content_fr": "Bloquer la libération du lot dans le MES si des panneaux avec trous manquants sont déjà entrés en désencrassage ou en cuivre chimique."
+  },
+  {
+    "doc_id": "SOP-PCB-13",
+    "source_title": "Drill Stack Entry/Backup Debris & Occluded Via Inspection",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: degraded phenolic backup board or flute chip packing leaving compacted resin-aluminum plug inside the pad center. Inspect pad center under coaxial and transmitted illumination at 30x to distinguish a completely un-drilled copper pad from compacted drill debris occlusion.",
+    "kind": "technical",
+    "defect_class": "missing_hole",
+    "subsystems": [
+      "cnc_drilling"
+    ],
+    "failure_modes": [
+      "resin_plug_blocked_hole",
+      "backup_board_debris_occlusion"
+    ],
+    "source_title_fr": "Perçage : débris d'entrée et trous bouchés",
+    "content_fr": "Cause probable : plaque martyr dégradée ou copeaux tassés dans les goujures, qui laissent un bouchon de résine et d'aluminium au centre de la plage. Inspecter le centre de la plage en lumière coaxiale et transmise à 30x pour distinguer une plage non percée d'un trou bouché par des débris."
+  },
+  {
+    "doc_id": "SOP-PCB-13",
+    "source_title": "Drill Stack Entry/Backup Debris & Occluded Via Inspection",
+    "step_ref": "Step 3.1",
+    "content": "Reduce drill stack height by one panel, install fresh entry/backup sheets, clear occluded pre-plating holes via ultrasonic deburring/high-pressure water rinse, and re-verify light transmission.",
+    "kind": "technical",
+    "defect_class": "missing_hole",
+    "subsystems": [
+      "cnc_drilling"
+    ],
+    "failure_modes": [
+      "resin_plug_blocked_hole",
+      "backup_board_debris_occlusion"
+    ],
+    "source_title_fr": "Perçage : débris d'entrée et trous bouchés",
+    "content_fr": "Réduire la pile d'un panneau, installer des plaques d'entrée et de fond neuves, déboucher les trous avant métallisation par ultrasons ou eau haute pression et revérifier le passage de la lumière."
+  },
+  {
+    "doc_id": "SOP-PCB-13",
+    "source_title": "Drill Stack Entry/Backup Debris & Occluded Via Inspection",
+    "step_ref": "Step 3.2",
+    "content": "Reject post-etching panels where occluded barrels prevented through-hole copper plating continuity.",
+    "kind": "technical",
+    "defect_class": "missing_hole",
+    "subsystems": [
+      "cnc_drilling"
+    ],
+    "failure_modes": [
+      "resin_plug_blocked_hole",
+      "backup_board_debris_occlusion"
+    ],
+    "source_title_fr": "Perçage : débris d'entrée et trous bouchés",
+    "content_fr": "Rejeter les panneaux gravés dont les trous bouchés ont empêché la métallisation continue."
+  },
+  {
+    "doc_id": "SOP-PCB-14",
+    "source_title": "Solder Mask Coating — Unintended Component Hole Plugging Audit",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: solder mask screen flood misalignment forcing liquid photoimageable ink into open component through-holes where clearance openings were required. Check Gerber LPI solder mask clearance ring aperture against component PTH pad diameter and inspect hole barrel blockage post-develop.",
+    "kind": "technical",
+    "defect_class": "missing_hole",
+    "subsystems": [
+      "solder_mask"
+    ],
+    "failure_modes": [
+      "unintended_solder_mask_via_plugging",
+      "component_hole_mask_bridge"
+    ],
+    "source_title_fr": "Vernis épargne : trous de composants bouchés par erreur",
+    "content_fr": "Cause probable : défaut d'alignement de l'écran de vernis épargne, qui pousse l'encre dans des trous de composants devant rester ouverts. Comparer l'ouverture de dégagement Gerber du vernis avec le diamètre de la plage et inspecter l'obstruction du trou après développement."
+  },
+  {
+    "doc_id": "SOP-PCB-14",
+    "source_title": "Solder Mask Coating — Unintended Component Hole Plugging Audit",
+    "step_ref": "Step 3.1",
+    "content": "Strip uncured LPI ink prior to thermal final cure using approved alkaline developer spray cycle and recalibrate fiducial exposure registration.",
+    "kind": "technical",
+    "defect_class": "missing_hole",
+    "subsystems": [
+      "solder_mask"
+    ],
+    "failure_modes": [
+      "unintended_solder_mask_via_plugging",
+      "component_hole_mask_bridge"
+    ],
+    "source_title_fr": "Vernis épargne : trous de composants bouchés par erreur",
+    "content_fr": "Retirer l'encre non durcie avant la cuisson finale avec un cycle de révélateur alcalin approuvé et recalibrer l'alignement des repères d'exposition."
+  },
+  {
+    "doc_id": "SOP-PCB-14",
+    "source_title": "Solder Mask Coating — Unintended Component Hole Plugging Audit",
+    "step_ref": "Step 3.2",
+    "content": "Quarantine thermally cured boards with plugged PTH insertion holes for quality engineering gauge-pin fit evaluation.",
+    "kind": "technical",
+    "defect_class": "missing_hole",
+    "subsystems": [
+      "solder_mask"
+    ],
+    "failure_modes": [
+      "unintended_solder_mask_via_plugging",
+      "component_hole_mask_bridge"
+    ],
+    "source_title_fr": "Vernis épargne : trous de composants bouchés par erreur",
+    "content_fr": "Mettre en quarantaine les cartes déjà cuites dont les trous d'insertion sont bouchés, pour essai au calibre par l'ingénierie qualité."
+  },
+  {
+    "doc_id": "SOP-PCB-15",
+    "source_title": "AOI Transmitted-Light Missing Through-Hole Triage & Containment",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: solid copper surface covering an annular PTH pad center with zero transmitted-light aperture detected at dual-side AOI. Verify zero backlight transmission at the flagged XY pad coordinate on AOI review station and cross-reference CAD drill layer PTH specification.",
+    "kind": "technical",
+    "defect_class": "missing_hole",
+    "subsystems": [
+      "aoi_inspection"
+    ],
+    "failure_modes": [
+      "aoi_backlight_missing_pth",
+      "unpunched_tooling_or_via_pad"
+    ],
+    "source_title_fr": "AOI en lumière transmise : tri des trous manquants",
+    "content_fr": "Cause probable : surface de cuivre pleine recouvrant le centre d'une plage percée, sans aucun passage de lumière à l'AOI double face. Vérifier l'absence de lumière transmise à la coordonnée XY signalée et la comparer avec la couche de perçage CAO."
+  },
+  {
+    "doc_id": "SOP-PCB-15",
+    "source_title": "AOI Transmitted-Light Missing Through-Hole Triage & Containment",
+    "step_ref": "Step 3.1",
+    "content": "Segregate the non-conforming board into hold rack H-DRL-15, trace lot ID back to the CNC spindle run log, and audit 100% of sibling stack panels on backlight AOI.",
+    "kind": "technical",
+    "defect_class": "missing_hole",
+    "subsystems": [
+      "aoi_inspection"
+    ],
+    "failure_modes": [
+      "aoi_backlight_missing_pth",
+      "unpunched_tooling_or_via_pad"
+    ],
+    "source_title_fr": "AOI en lumière transmise : tri des trous manquants",
+    "content_fr": "Placer la carte non conforme dans le rack H-DRL-15, remonter le lot jusqu'au journal de la broche CNC et contrôler 100 % des panneaux de la même pile en rétroéclairage."
+  },
+  {
+    "doc_id": "SOP-PCB-15",
+    "source_title": "AOI Transmitted-Light Missing Through-Hole Triage & Containment",
+    "step_ref": "Step 3.2",
+    "content": "Escalate confirmed missing plated through-holes to MRB scrap/concession review per IPC-A-610 Class 2/3 Section 7.",
+    "kind": "technical",
+    "defect_class": "missing_hole",
+    "subsystems": [
+      "aoi_inspection"
+    ],
+    "failure_modes": [
+      "aoi_backlight_missing_pth",
+      "unpunched_tooling_or_via_pad"
+    ],
+    "source_title_fr": "AOI en lumière transmise : tri des trous manquants",
+    "content_fr": "Soumettre les trous métallisés manquants confirmés à la commission MRB pour rebut ou dérogation selon IPC-A-610 classe 2/3, section 7."
+  },
+  {
+    "doc_id": "SOP-PCB-16",
+    "source_title": "Etchant Spray Manifold Pressure & Conductor Edge Notch Control",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: excessive etchant spray nozzle impingement pressure causing localized photoresist edge undercut and semicircular copper trace erosion. Measure notch depth as a percentage of nominal conductor width under calibrated optical reticle and check upper/lower spray manifold pressures (target 1.6–2.0 bar).",
+    "kind": "technical",
+    "defect_class": "mouse_bite",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "etchant_spray_cavitation_notch",
+      "trace_edge_mouse_bite_erosion"
+    ],
+    "source_title_fr": "Pression de gravure et encoches sur le bord des conducteurs",
+    "content_fr": "Cause probable : pression excessive des buses de gravure, qui sous-grave le bord de la résine et érode la piste en demi-cercle. Mesurer la profondeur de l'encoche en pourcentage de la largeur nominale sous réticule optique calibré et contrôler les pressions des rampes haute et basse (cible 1,6 à 2,0 bar)."
+  },
+  {
+    "doc_id": "SOP-PCB-16",
+    "source_title": "Etchant Spray Manifold Pressure & Conductor Edge Notch Control",
+    "step_ref": "Step 3.1",
+    "content": "Disposition conductor edge notches reducing trace width by <20% without violating minimum spacing as acceptable per IPC-A-610 Class 2, or reject panels exceeding 20% width loss and rebalance spray nozzles.",
+    "kind": "technical",
+    "defect_class": "mouse_bite",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "etchant_spray_cavitation_notch",
+      "trace_edge_mouse_bite_erosion"
+    ],
+    "source_title_fr": "Pression de gravure et encoches sur le bord des conducteurs",
+    "content_fr": "Accepter selon IPC-A-610 classe 2 les encoches réduisant la largeur de <20 % sans violer l'espacement minimal, rejeter les panneaux au-delà de 20 % et rééquilibrer les buses."
+  },
+  {
+    "doc_id": "SOP-PCB-16",
+    "source_title": "Etchant Spray Manifold Pressure & Conductor Edge Notch Control",
+    "step_ref": "Step 3.2",
+    "content": "Escalate RF/high-current power traces showing any localized mouse-bite indentation >10% width to engineering review.",
+    "kind": "technical",
+    "defect_class": "mouse_bite",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "etchant_spray_cavitation_notch",
+      "trace_edge_mouse_bite_erosion"
+    ],
+    "source_title_fr": "Pression de gravure et encoches sur le bord des conducteurs",
+    "content_fr": "Transmettre à l'ingénierie les pistes RF ou de puissance présentant une encoche >10 % de la largeur."
+  },
+  {
+    "doc_id": "SOP-PCB-17",
+    "source_title": "Dry-Film Photoresist Edge Adhesion & Mouse-Bite Prevention",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: localized dry-film photoresist edge lifting due to inadequate copper micro-roughening prior to lamination allowing lateral etchant intrusion. Audit pre-lamination micro-etch copper surface roughness (Ra 0.30–0.45 um) and lamination roll temperature (105–115 C) on the affected batch.",
+    "kind": "technical",
+    "defect_class": "mouse_bite",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "dry_film_edge_lifting_bite",
+      "pre_lamination_oxide_adhesion_loss"
+    ],
+    "source_title_fr": "Adhérence du film sec et prévention des morsures de souris",
+    "content_fr": "Cause probable : décollement local du bord du film sec, dû à un micro-dépolissage insuffisant du cuivre avant laminage, qui laisse entrer le bain de gravure. Contrôler la rugosité du cuivre avant laminage (Ra 0,30 à 0,45 um) et la température des rouleaux (105 à 115 C) sur le lot concerné."
+  },
+  {
+    "doc_id": "SOP-PCB-17",
+    "source_title": "Dry-Film Photoresist Edge Adhesion & Mouse-Bite Prevention",
+    "step_ref": "Step 3.1",
+    "content": "Refresh pre-clean micro-etch bath chemistry, measure remaining copper trace width across all notched segments, and scrap boards falling below 80% minimum design conductor width.",
+    "kind": "technical",
+    "defect_class": "mouse_bite",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "dry_film_edge_lifting_bite",
+      "pre_lamination_oxide_adhesion_loss"
+    ],
+    "source_title_fr": "Adhérence du film sec et prévention des morsures de souris",
+    "content_fr": "Renouveler le bain de micro-gravure, mesurer la largeur restante des segments encochés et mettre au rebut les cartes sous 80 % de la largeur minimale de conception."
+  },
+  {
+    "doc_id": "SOP-PCB-17",
+    "source_title": "Dry-Film Photoresist Edge Adhesion & Mouse-Bite Prevention",
+    "step_ref": "Step 3.2",
+    "content": "Increase AOI edge-profile sampling to 100% on lots processed through laminator roll #2 prior to bath refresh.",
+    "kind": "technical",
+    "defect_class": "mouse_bite",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "dry_film_edge_lifting_bite",
+      "pre_lamination_oxide_adhesion_loss"
+    ],
+    "source_title_fr": "Adhérence du film sec et prévention des morsures de souris",
+    "content_fr": "Porter à 100 % l'échantillonnage AOI des profils de bord sur les lots passés au laminateur n° 2 avant le renouvellement du bain."
+  },
+  {
+    "doc_id": "SOP-PCB-18",
+    "source_title": "Depaneling Mouse-Bite Tab Breakout & Perimeter Trace Inspection",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: excessive mechanical stress during perforated breakaway-tab separation chipping into adjacent perimeter copper conductors. Inspect board edge breakout zone and adjacent perimeter copper traces at 20x magnification for semicircular copper edge chipping or laminate delamination.",
+    "kind": "technical",
+    "defect_class": "mouse_bite",
+    "subsystems": [
+      "cnc_drilling"
+    ],
+    "failure_modes": [
+      "depaneling_tab_breakout_bite",
+      "router_vibration_edge_nick"
+    ],
+    "source_title_fr": "Dépanélisation : rupture des attaches et pistes périphériques",
+    "content_fr": "Cause probable : contrainte mécanique excessive lors de la séparation des attaches perforées, qui écaille les pistes de cuivre voisines. Inspecter la zone de rupture et les pistes périphériques à 20x à la recherche d'écailles de cuivre en demi-cercle ou d'un délaminage."
+  },
+  {
+    "doc_id": "SOP-PCB-18",
+    "source_title": "Depaneling Mouse-Bite Tab Breakout & Perimeter Trace Inspection",
+    "step_ref": "Step 3.1",
+    "content": "Switch depaneling from manual snap-off to fixture-supported hook-blade routing, dress fibreglass burrs, and reject boards where perimeter trace width is reduced beyond IPC-A-610 limits.",
+    "kind": "technical",
+    "defect_class": "mouse_bite",
+    "subsystems": [
+      "cnc_drilling"
+    ],
+    "failure_modes": [
+      "depaneling_tab_breakout_bite",
+      "router_vibration_edge_nick"
+    ],
+    "source_title_fr": "Dépanélisation : rupture des attaches et pistes périphériques",
+    "content_fr": "Remplacer la séparation manuelle par un détourage sur montage, ébavurer la fibre de verre et rejeter les cartes dont la piste périphérique dépasse les limites IPC-A-610."
+  },
+  {
+    "doc_id": "SOP-PCB-18",
+    "source_title": "Depaneling Mouse-Bite Tab Breakout & Perimeter Trace Inspection",
+    "step_ref": "Step 3.2",
+    "content": "Submit DFM Change Request if copper routing runs closer than 0.75 mm to perforated depaneling mouse-bite tabs.",
+    "kind": "technical",
+    "defect_class": "mouse_bite",
+    "subsystems": [
+      "cnc_drilling"
+    ],
+    "failure_modes": [
+      "depaneling_tab_breakout_bite",
+      "router_vibration_edge_nick"
+    ],
+    "source_title_fr": "Dépanélisation : rupture des attaches et pistes périphériques",
+    "content_fr": "Soumettre une demande de modification DFM si le cuivre passe à moins de 0,75 mm des attaches perforées."
+  },
+  {
+    "doc_id": "SOP-PCB-19",
+    "source_title": "AOI Conductor Edge Indentation Measurement & IPC-A-610 Disposition",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: localized semicircular copper margin erosion along etched signal line flagged by AOI minimum-line-width DRC rule. Measure residual conductor width `W_min` at the deepest mouse-bite notch using calibrated AOI micrometer overlay against nominal Gerber width `W_nom`.",
+    "kind": "technical",
+    "defect_class": "mouse_bite",
+    "subsystems": [
+      "aoi_inspection"
+    ],
+    "failure_modes": [
+      "aoi_conductor_width_indentation",
+      "irregular_trace_margin_erosion"
+    ],
+    "source_title_fr": "AOI : mesure des encoches de bord et décision IPC-A-610",
+    "content_fr": "Cause probable : érosion locale en demi-cercle du bord de la piste gravée, signalée par la règle AOI de largeur minimale. Mesurer la largeur restante W_min au point le plus profond de l'encoche avec le micromètre AOI calibré et la comparer à la largeur Gerber W_nom."
+  },
+  {
+    "doc_id": "SOP-PCB-19",
+    "source_title": "AOI Conductor Edge Indentation Measurement & IPC-A-610 Disposition",
+    "step_ref": "Step 3.1",
+    "content": "Quarantine boards with `W_min < 0.80 * W_nom` (Class 2/3) into non-conformance bin NC-MB-19 and notify etching process control to inspect resist exposure energy (Stouffer step wedge 7–9).",
+    "kind": "technical",
+    "defect_class": "mouse_bite",
+    "subsystems": [
+      "aoi_inspection"
+    ],
+    "failure_modes": [
+      "aoi_conductor_width_indentation",
+      "irregular_trace_margin_erosion"
+    ],
+    "source_title_fr": "AOI : mesure des encoches de bord et décision IPC-A-610",
+    "content_fr": "Placer les cartes avec W_min < 0,80 * W_nom (classe 2/3) dans le bac NC-MB-19 et demander au contrôle de gravure de vérifier l'énergie d'exposition (échelle Stouffer 7 à 9)."
+  },
+  {
+    "doc_id": "SOP-PCB-19",
+    "source_title": "AOI Conductor Edge Indentation Measurement & IPC-A-610 Disposition",
+    "step_ref": "Step 3.2",
+    "content": "Log compliant shallow indentations (`W_min >= 0.80 * W_nom`, smooth copper contour, no foil lift) in MES inspection record before releasing panel.",
+    "kind": "technical",
+    "defect_class": "mouse_bite",
+    "subsystems": [
+      "aoi_inspection"
+    ],
+    "failure_modes": [
+      "aoi_conductor_width_indentation",
+      "irregular_trace_margin_erosion"
+    ],
+    "source_title_fr": "AOI : mesure des encoches de bord et décision IPC-A-610",
+    "content_fr": "Enregistrer dans le MES les encoches légères conformes (W_min >= 0,80 * W_nom, contour lisse) avant de libérer le panneau."
+  },
+  {
+    "doc_id": "SOP-PCB-20",
+    "source_title": "Pre-Etch Copper Surface Cleanliness & Edge Undercut Audit",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: localized surface contamination Spot preventing uniform resist adhesion and producing crescent-shaped copper edge bites during etching. Perform water-break-free wettability test at the pre-clean exit rinse and measure crescent notch geometry on flagged test panels.",
+    "kind": "technical",
+    "defect_class": "mouse_bite",
+    "subsystems": [
+      "general_pcb_line"
+    ],
+    "failure_modes": [
+      "surface_oxidation_spot_undercut",
+      "Handling_fingerprint_resist_void"
+    ],
+    "source_title_fr": "Propreté du cuivre avant gravure et sous-gravure des bords",
+    "content_fr": "Cause probable : contamination locale de la surface, qui empêche l'adhérence uniforme de la résine et crée des morsures en croissant pendant la gravure. Faire un test de mouillabilité à la sortie du rinçage de prénettoyage et mesurer la forme de l'encoche sur les panneaux signalés."
+  },
+  {
+    "doc_id": "SOP-PCB-20",
+    "source_title": "Pre-Etch Copper Surface Cleanliness & Edge Undercut Audit",
+    "step_ref": "Step 3.1",
+    "content": "Replace pre-clean acid rinse filter cartridges, segregate panels failing minimum conductor cross-section rules, and validate edge straightness on three verification coupons.",
+    "kind": "technical",
+    "defect_class": "mouse_bite",
+    "subsystems": [
+      "general_pcb_line"
+    ],
+    "failure_modes": [
+      "surface_oxidation_spot_undercut",
+      "Handling_fingerprint_resist_void"
+    ],
+    "source_title_fr": "Propreté du cuivre avant gravure et sous-gravure des bords",
+    "content_fr": "Remplacer les cartouches filtrantes du rinçage acide, isoler les panneaux sous la section minimale de conducteur et valider la rectitude des bords sur trois coupons."
+  },
+  {
+    "doc_id": "SOP-PCB-20",
+    "source_title": "Pre-Etch Copper Surface Cleanliness & Edge Undercut Audit",
+    "step_ref": "Step 3.2",
+    "content": "Route borderline Class 3 aerospace/automotive panels with multiple edge bites on a single net to MRB engineering sign-off.",
+    "kind": "technical",
+    "defect_class": "mouse_bite",
+    "subsystems": [
+      "general_pcb_line"
+    ],
+    "failure_modes": [
+      "surface_oxidation_spot_undercut",
+      "Handling_fingerprint_resist_void"
+    ],
+    "source_title_fr": "Propreté du cuivre avant gravure et sous-gravure des bords",
+    "content_fr": "Envoyer à la commission MRB les panneaux de classe 3 aéronautique ou automobile présentant plusieurs morsures sur un même net."
+  },
+  {
+    "doc_id": "SOP-PCB-21",
+    "source_title": "Phototool Cleanliness & Copper Trace Spur Removal Protocol",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: particulate dust on the UV exposure glass shadowing negative/positive resist and leaving a sharp copper spur protruding from the conductor edge. Measure minimum electrical clearance `C_min` between the tip of the copper spur and the nearest adjacent conductor under 30x optical reticle and inspect UV exposure frame glass with tacky roller.",
+    "kind": "technical",
+    "defect_class": "spur",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "phototool_dust_copper_spur",
+      "exposure_frame_lint_protrusion"
+    ],
+    "source_title_fr": "Propreté du film d'exposition et retrait des éperons de cuivre",
+    "content_fr": "Cause probable : poussière sur la vitre d'exposition UV, qui masque la résine et laisse un éperon de cuivre pointu sur le bord du conducteur. Mesurer l'isolement minimal C_min entre la pointe de l'éperon et le conducteur voisin sous réticule 30x et inspecter la vitre d'exposition UV."
+  },
+  {
+    "doc_id": "SOP-PCB-21",
+    "source_title": "Phototool Cleanliness & Copper Trace Spur Removal Protocol",
+    "step_ref": "Step 3.1",
+    "content": "Clean UV exposure frame glass in cleanroom booth; trim spurs violating IPC-A-610 minimum electrical clearance using precision carbide micro-chisel and confirm smooth trace edge.",
+    "kind": "technical",
+    "defect_class": "spur",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "phototool_dust_copper_spur",
+      "exposure_frame_lint_protrusion"
+    ],
+    "source_title_fr": "Propreté du film d'exposition et retrait des éperons de cuivre",
+    "content_fr": "Nettoyer la vitre d'exposition en salle propre, retirer au micro-ciseau carbure les éperons qui violent l'isolement minimal IPC-A-610 et confirmer un bord de piste lisse."
+  },
+  {
+    "doc_id": "SOP-PCB-21",
+    "source_title": "Phototool Cleanliness & Copper Trace Spur Removal Protocol",
+    "step_ref": "Step 3.2",
+    "content": "Quarantine high-voltage (>100 V) creepage zones showing residual spur artifacts for hi-pot dielectric withstand testing.",
+    "kind": "technical",
+    "defect_class": "spur",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "phototool_dust_copper_spur",
+      "exposure_frame_lint_protrusion"
+    ],
+    "source_title_fr": "Propreté du film d'exposition et retrait des éperons de cuivre",
+    "content_fr": "Mettre en quarantaine les zones haute tension (>100 V) avec résidu d'éperon pour essai de tenue diélectrique."
+  },
+  {
+    "doc_id": "SOP-PCB-22",
+    "source_title": "Etch-Factor Tail & Copper Spur Clearance Verification",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: localized developer/etchant flow stagnation leaving a triangular copper whisker protruding into the inter-trace dielectric gap. Inspect clogged spray nozzles along etching manifold row 3–5 and quantify protrusion length relative to design trace-to-trace spacing.",
+    "kind": "technical",
+    "defect_class": "spur",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "incomplete_resist_strip_spur",
+      "etch_tail_protrusion"
+    ],
+    "source_title_fr": "Queue de gravure et isolement autour des éperons",
+    "content_fr": "Cause probable : stagnation locale du révélateur ou du bain de gravure, qui laisse une pointe de cuivre triangulaire dans l'espace entre pistes. Inspecter les buses bouchées des rangées 3 à 5 de la rampe de gravure et mesurer la longueur de la pointe par rapport à l'espacement prévu."
+  },
+  {
+    "doc_id": "SOP-PCB-22",
+    "source_title": "Etch-Factor Tail & Copper Spur Clearance Verification",
+    "step_ref": "Step 3.1",
+    "content": "Ultrasonically descale blocked etchant nozzles, micro-trim non-compliant copper spurs reducing dielectric spacing by >25%, and re-inspect reworked area at 25x.",
+    "kind": "technical",
+    "defect_class": "spur",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "incomplete_resist_strip_spur",
+      "etch_tail_protrusion"
+    ],
+    "source_title_fr": "Queue de gravure et isolement autour des éperons",
+    "content_fr": "Détartrer les buses aux ultrasons, retirer les éperons qui réduisent l'espacement de >25 % et réinspecter la zone retouchée à 25x."
+  },
+  {
+    "doc_id": "SOP-PCB-22",
+    "source_title": "Etch-Factor Tail & Copper Spur Clearance Verification",
+    "step_ref": "Step 3.2",
+    "content": "Hold batch if recurrent spurs appear in high-density BGA escape routing channels where mechanical trimming risks laminate damage.",
+    "kind": "technical",
+    "defect_class": "spur",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "incomplete_resist_strip_spur",
+      "etch_tail_protrusion"
+    ],
+    "source_title_fr": "Queue de gravure et isolement autour des éperons",
+    "content_fr": "Retenir le lot si les éperons se répètent dans les canaux BGA à haute densité, où la retouche mécanique risque d'abîmer le stratifié."
+  },
+  {
+    "doc_id": "SOP-PCB-23",
+    "source_title": "AOI Minimum Dielectric Clearance Audit for Conductor Spurs",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: pointed metallic copper outgrowth extending from trace sidewall without full bridging but encroaching on minimum clearance rules. Verify on AOI review station that the copper protrusion does not physically touch the neighbouring net (distinguishing `spur` from `short`) and record remaining gap in micrometers.",
+    "kind": "technical",
+    "defect_class": "spur",
+    "subsystems": [
+      "aoi_inspection"
+    ],
+    "failure_modes": [
+      "aoi_clearance_violation_spur",
+      "conductor_edge_spike"
+    ],
+    "source_title_fr": "AOI : isolement diélectrique minimal autour des éperons",
+    "content_fr": "Cause probable : excroissance de cuivre pointue sur le flanc de la piste, sans pont complet mais en dessous de l'isolement minimal. Vérifier au poste AOI que l'excroissance ne touche pas la piste voisine (éperon et non court-circuit) et noter l'espace restant en micromètres."
+  },
+  {
+    "doc_id": "SOP-PCB-23",
+    "source_title": "AOI Minimum Dielectric Clearance Audit for Conductor Spurs",
+    "step_ref": "Step 3.1",
+    "content": "Execute controlled micro-knife removal on accessible outer-layer spurs violating minimum design clearance, brush away loose metallic burrs, and re-run AOI DRC scan.",
+    "kind": "technical",
+    "defect_class": "spur",
+    "subsystems": [
+      "aoi_inspection"
+    ],
+    "failure_modes": [
+      "aoi_clearance_violation_spur",
+      "conductor_edge_spike"
+    ],
+    "source_title_fr": "AOI : isolement diélectrique minimal autour des éperons",
+    "content_fr": "Retirer au micro-couteau les éperons accessibles en couche externe qui violent l'isolement minimal, brosser les bavures métalliques et relancer le contrôle AOI."
+  },
+  {
+    "doc_id": "SOP-PCB-23",
+    "source_title": "AOI Minimum Dielectric Clearance Audit for Conductor Spurs",
+    "step_ref": "Step 3.2",
+    "content": "Tag inner-layer core panels failing clearance prior to layup pressing for rework bench clearance sign-off before releasing to lamination.",
+    "kind": "technical",
+    "defect_class": "spur",
+    "subsystems": [
+      "aoi_inspection"
+    ],
+    "failure_modes": [
+      "aoi_clearance_violation_spur",
+      "conductor_edge_spike"
+    ],
+    "source_title_fr": "AOI : isolement diélectrique minimal autour des éperons",
+    "content_fr": "Étiqueter les couches internes non conformes avant pressage et obtenir la validation du poste de retouche avant laminage."
+  },
+  {
+    "doc_id": "SOP-PCB-24",
+    "source_title": "LDI Imaging Artifact & Copper Sliver Protrusion Control",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: Laser Direct Imaging (LDI) optical calibration drift or glass smudge creating a parasitic exposure spur along pad-trace junctions. Run LDI beam-uniformity diagnostic target and measure the length and remaining air-gap of the copper spur on the flagged pad-trace neck.",
+    "kind": "technical",
+    "defect_class": "spur",
+    "subsystems": [
+      "solder_mask"
+    ],
+    "failure_modes": [
+      "direct_imaging_pixel_artifact_spur",
+      "mask_opening_copper_sliver"
+    ],
+    "source_title_fr": "Imagerie laser LDI : artefacts et éclats de cuivre",
+    "content_fr": "Cause probable : dérive de calibration de l'imagerie laser LDI ou trace sur la vitre, qui crée un éperon parasite à la jonction entre plage et piste. Lancer la mire d'uniformité du faisceau LDI et mesurer la longueur de l'éperon et l'espace restant au raccord signalé."
+  },
+  {
+    "doc_id": "SOP-PCB-24",
+    "source_title": "LDI Imaging Artifact & Copper Sliver Protrusion Control",
+    "step_ref": "Step 3.1",
+    "content": "Recalibrate LDI optical lens window, carefully remove clearance-violating copper spurs under stereo microscope, and confirm zero detached copper slivers remain.",
+    "kind": "technical",
+    "defect_class": "spur",
+    "subsystems": [
+      "solder_mask"
+    ],
+    "failure_modes": [
+      "direct_imaging_pixel_artifact_spur",
+      "mask_opening_copper_sliver"
+    ],
+    "source_title_fr": "Imagerie laser LDI : artefacts et éclats de cuivre",
+    "content_fr": "Recalibrer la fenêtre optique LDI, retirer sous stéréomicroscope les éperons qui violent l'isolement et confirmer l'absence d'éclat de cuivre détaché."
+  },
+  {
+    "doc_id": "SOP-PCB-24",
+    "source_title": "LDI Imaging Artifact & Copper Sliver Protrusion Control",
+    "step_ref": "Step 3.2",
+    "content": "Escalate panels with spurs inside fine-pitch QFN/BGA solder mask openings to quality engineering disposition.",
+    "kind": "technical",
+    "defect_class": "spur",
+    "subsystems": [
+      "solder_mask"
+    ],
+    "failure_modes": [
+      "direct_imaging_pixel_artifact_spur",
+      "mask_opening_copper_sliver"
+    ],
+    "source_title_fr": "Imagerie laser LDI : artefacts et éclats de cuivre",
+    "content_fr": "Transmettre à l'ingénierie qualité les panneaux avec éperons dans les ouvertures de vernis QFN ou BGA à pas fin."
+  },
+  {
+    "doc_id": "SOP-PCB-25",
+    "source_title": "Pattern-Plate Tin-Resist Pinhole & Lateral Copper Spur Rework",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: micro-pinhole in pattern-plating resist allowing localized copper nodule/spur outgrowth from the conductor edge. Examine spur base attachment and adjacent dielectric spacing under 30x optical gauge to assess risk of high-frequency crosstalk or ionic dendritic bridging.",
+    "kind": "technical",
+    "defect_class": "spur",
+    "subsystems": [
+      "general_pcb_line"
+    ],
+    "failure_modes": [
+      "electroplating_nodule_spur",
+      "tin_resist_pinhole_outgrowth"
+    ],
+    "source_title_fr": "Métallisation : micro-trous de résine et éperons latéraux",
+    "content_fr": "Cause probable : micro-trou dans la résine de métallisation, qui laisse pousser un nodule de cuivre sur le bord du conducteur. Examiner la base de l'éperon et l'espacement diélectrique voisin sous jauge optique 30x pour évaluer le risque de diaphonie ou de pontage ionique."
+  },
+  {
+    "doc_id": "SOP-PCB-25",
+    "source_title": "Pattern-Plate Tin-Resist Pinhole & Lateral Copper Spur Rework",
+    "step_ref": "Step 3.1",
+    "content": "Shave lateral copper spur flush with nominal conductor edge using calibrated rework blade, clean substrate with de-ionized rinse, and verify dielectric withstand compliance.",
+    "kind": "technical",
+    "defect_class": "spur",
+    "subsystems": [
+      "general_pcb_line"
+    ],
+    "failure_modes": [
+      "electroplating_nodule_spur",
+      "tin_resist_pinhole_outgrowth"
+    ],
+    "source_title_fr": "Métallisation : micro-trous de résine et éperons latéraux",
+    "content_fr": "Raser l'éperon au niveau du bord nominal avec une lame de retouche calibrée, rincer le substrat à l'eau déionisée et vérifier la tenue diélectrique."
+  },
+  {
+    "doc_id": "SOP-PCB-25",
+    "source_title": "Pattern-Plate Tin-Resist Pinhole & Lateral Copper Spur Rework",
+    "step_ref": "Step 3.2",
+    "content": "Audit resist filtration (5 um cartridge differential pressure) and quarantine lot if spur density exceeds 3 defects per panel.",
+    "kind": "technical",
+    "defect_class": "spur",
+    "subsystems": [
+      "general_pcb_line"
+    ],
+    "failure_modes": [
+      "electroplating_nodule_spur",
+      "tin_resist_pinhole_outgrowth"
+    ],
+    "source_title_fr": "Métallisation : micro-trous de résine et éperons latéraux",
+    "content_fr": "Contrôler la filtration de la résine (cartouche 5 um) et mettre le lot en quarantaine au-delà de 3 éperons par panneau."
+  },
+  {
+    "doc_id": "SOP-PCB-26",
+    "source_title": "Chemical Etching — Residual Isolated Copper Island Disposition",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: depleted etchant redox potential (ORP < 510 mV) leaving isolated unetched islands of residual copper on bare FR-4 substrate. Check etching tank ORP sensor reading (target 520–560 mV) and measure distance from isolated spurious copper island to nearest active conductors.",
+    "kind": "technical",
+    "defect_class": "spurious_copper",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "exhausted_etchant_copper_islands",
+      "unetched_substrate_copper_specks"
+    ],
+    "source_title_fr": "Gravure chimique : îlots de cuivre résiduels",
+    "content_fr": "Cause probable : potentiel redox du bain épuisé (ORP < 510 mV), qui laisse des îlots de cuivre non gravés sur le substrat FR-4 nu. Contrôler la mesure ORP du bain de gravure (cible 520 à 560 mV) et mesurer la distance entre l'îlot de cuivre et les conducteurs actifs les plus proches."
+  },
+  {
+    "doc_id": "SOP-PCB-26",
+    "source_title": "Chemical Etching — Residual Isolated Copper Island Disposition",
+    "step_ref": "Step 3.1",
+    "content": "Dose oxidizer replenisher to restore etchant ORP, lift isolated outer-layer spurious copper specks violating IPC-A-610 clearance with precision micro-scraper, and verify substrate cleanliness.",
+    "kind": "technical",
+    "defect_class": "spurious_copper",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "exhausted_etchant_copper_islands",
+      "unetched_substrate_copper_specks"
+    ],
+    "source_title_fr": "Gravure chimique : îlots de cuivre résiduels",
+    "content_fr": "Doser l'oxydant pour rétablir l'ORP, retirer au micro-grattoir les îlots externes qui violent l'isolement IPC-A-610 et vérifier la propreté du substrat."
+  },
+  {
+    "doc_id": "SOP-PCB-26",
+    "source_title": "Chemical Etching — Residual Isolated Copper Island Disposition",
+    "step_ref": "Step 3.2",
+    "content": "Hold inner-layer cores exhibiting widespread copper flecking for controlled re-etch pass evaluation or MRB scrap decision.",
+    "kind": "technical",
+    "defect_class": "spurious_copper",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "exhausted_etchant_copper_islands",
+      "unetched_substrate_copper_specks"
+    ],
+    "source_title_fr": "Gravure chimique : îlots de cuivre résiduels",
+    "content_fr": "Retenir les couches internes très mouchetées de cuivre pour une nouvelle passe de gravure contrôlée ou une mise au rebut par la commission MRB."
+  },
+  {
+    "doc_id": "SOP-PCB-27",
+    "source_title": "Raw Laminate Surface Pit & Entrapped Spurious Copper Audit",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: shallow dent or resin pit in incoming copper-clad laminate trapping thick resist pooling that shielded an isolated copper speck during etching. Inspect isolated copper speck under oblique lighting at 30x to check whether residual foil sits inside a base-laminate depression.",
+    "kind": "technical",
+    "defect_class": "spurious_copper",
+    "subsystems": [
+      "general_pcb_line"
+    ],
+    "failure_modes": [
+      "laminate_pit_trapped_copper",
+      "resin_dent_residual_foil"
+    ],
+    "source_title_fr": "Stratifié brut : creux de surface et cuivre piégé",
+    "content_fr": "Cause probable : creux ou piqûre de résine dans le stratifié reçu, qui retient un surplus de résine et protège un point de cuivre pendant la gravure. Inspecter le point de cuivre isolé en lumière rasante à 30x pour voir si le résidu se trouve dans un creux du stratifié."
+  },
+  {
+    "doc_id": "SOP-PCB-27",
+    "source_title": "Raw Laminate Surface Pit & Entrapped Spurious Copper Audit",
+    "step_ref": "Step 3.1",
+    "content": "Evaluate clearance to adjacent conductors per IPC-A-610 Section 10; remove clearance-encroaching copper islands mechanically without exposing glass weave fibers.",
+    "kind": "technical",
+    "defect_class": "spurious_copper",
+    "subsystems": [
+      "general_pcb_line"
+    ],
+    "failure_modes": [
+      "laminate_pit_trapped_copper",
+      "resin_dent_residual_foil"
+    ],
+    "source_title_fr": "Stratifié brut : creux de surface et cuivre piégé",
+    "content_fr": "Évaluer l'isolement avec les conducteurs voisins selon IPC-A-610 section 10 et retirer mécaniquement les îlots gênants sans exposer les fibres de verre."
+  },
+  {
+    "doc_id": "SOP-PCB-27",
+    "source_title": "Raw Laminate Surface Pit & Entrapped Spurious Copper Audit",
+    "step_ref": "Step 3.2",
+    "content": "Record laminate supplier lot number on incoming material NCR if resin-pit spurious copper recurs across >3% of panels.",
+    "kind": "technical",
+    "defect_class": "spurious_copper",
+    "subsystems": [
+      "general_pcb_line"
+    ],
+    "failure_modes": [
+      "laminate_pit_trapped_copper",
+      "resin_dent_residual_foil"
+    ],
+    "source_title_fr": "Stratifié brut : creux de surface et cuivre piégé",
+    "content_fr": "Noter le numéro de lot du fournisseur de stratifié sur la fiche de non-conformité si le défaut touche >3 % des panneaux."
+  },
+  {
+    "doc_id": "SOP-PCB-28",
+    "source_title": "Horizontal Etcher Panel Spacing & Spray-Shadow Copper Residue Control",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: insufficient inter-panel gap on horizontal etcher rollers causing fluid pooling and leaving isolated patches of unetched copper on bare dielectric. Verify automatic loader inter-panel gap timer (minimum 50 mm spacing) and map residual copper island size and clearance on AOI defect map.",
+    "kind": "technical",
+    "defect_class": "spurious_copper",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "spray_shadow_residual_copper",
+      "panel_spacing_jam_copper_patch"
+    ],
+    "source_title_fr": "Graveuse horizontale : espacement des panneaux et résidus de cuivre",
+    "content_fr": "Cause probable : espace insuffisant entre panneaux sur les rouleaux de la graveuse, qui retient le liquide et laisse des plaques de cuivre non gravé. Vérifier la temporisation d'espacement du chargeur (50 mm au minimum) et relever la taille et l'isolement des îlots sur la carte de défauts AOI."
+  },
+  {
+    "doc_id": "SOP-PCB-28",
+    "source_title": "Horizontal Etcher Panel Spacing & Spray-Shadow Copper Residue Control",
+    "step_ref": "Step 3.1",
+    "content": "Restore loader inter-panel spacing interlock, remove isolated spurious copper blobs (<0.5 mm) where laminate integrity permits, and re-test adjacent net isolation.",
+    "kind": "technical",
+    "defect_class": "spurious_copper",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "spray_shadow_residual_copper",
+      "panel_spacing_jam_copper_patch"
+    ],
+    "source_title_fr": "Graveuse horizontale : espacement des panneaux et résidus de cuivre",
+    "content_fr": "Rétablir le verrouillage d'espacement du chargeur, retirer les amas de cuivre isolés (<0,5 mm) si le stratifié le permet et retester l'isolement des nets voisins."
+  },
+  {
+    "doc_id": "SOP-PCB-28",
+    "source_title": "Horizontal Etcher Panel Spacing & Spray-Shadow Copper Residue Control",
+    "step_ref": "Step 3.2",
+    "content": "Quarantine panels with large (>1.0 mm) unetched copper patches for controlled chemical touch-up assessment by process engineering.",
+    "kind": "technical",
+    "defect_class": "spurious_copper",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "spray_shadow_residual_copper",
+      "panel_spacing_jam_copper_patch"
+    ],
+    "source_title_fr": "Graveuse horizontale : espacement des panneaux et résidus de cuivre",
+    "content_fr": "Mettre en quarantaine les panneaux avec de grandes plaques non gravées (>1,0 mm) pour évaluation d'une retouche chimique par l'ingénierie procédé."
+  },
+  {
+    "doc_id": "SOP-PCB-29",
+    "source_title": "Developer Bath Filtration & Redeposited Resist Spurious Copper Audit",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: redeposited semi-cured photoresist flakes from saturated developer bath filters masking random spots of bare substrate copper during etching. Check developer recirculation filter differential pressure (>1.2 bar indicates saturation) and confirm isolated copper speck is electrically floating.",
+    "kind": "technical",
+    "defect_class": "spurious_copper",
+    "subsystems": [
+      "solder_mask"
+    ],
+    "failure_modes": [
+      "resist_flake_redeposition_copper",
+      "developer_filter_bypass_speck"
+    ],
+    "source_title_fr": "Filtration du révélateur et cuivre parasite par résine redéposée",
+    "content_fr": "Cause probable : éclats de résine semi-durcie redéposés par des filtres de révélateur saturés, qui masquent des points de cuivre pendant la gravure. Contrôler la pression différentielle du filtre de recirculation (>1,2 bar indique une saturation) et confirmer que le point de cuivre est électriquement isolé."
+  },
+  {
+    "doc_id": "SOP-PCB-29",
+    "source_title": "Developer Bath Filtration & Redeposited Resist Spurious Copper Audit",
+    "step_ref": "Step 3.1",
+    "content": "Change developer cartridge filters and flush sump tank; excise floating spurious copper specks violating clearance tolerances and re-inspect on AOI.",
+    "kind": "technical",
+    "defect_class": "spurious_copper",
+    "subsystems": [
+      "solder_mask"
+    ],
+    "failure_modes": [
+      "resist_flake_redeposition_copper",
+      "developer_filter_bypass_speck"
+    ],
+    "source_title_fr": "Filtration du révélateur et cuivre parasite par résine redéposée",
+    "content_fr": "Changer les cartouches du révélateur, rincer la cuve, retirer les points de cuivre flottants hors tolérance et réinspecter à l'AOI."
+  },
+  {
+    "doc_id": "SOP-PCB-29",
+    "source_title": "Developer Bath Filtration & Redeposited Resist Spurious Copper Audit",
+    "step_ref": "Step 3.2",
+    "content": "Escalate panels with spurious copper trapped beneath cured LPI solder mask in high-voltage sections to MRB.",
+    "kind": "technical",
+    "defect_class": "spurious_copper",
+    "subsystems": [
+      "solder_mask"
+    ],
+    "failure_modes": [
+      "resist_flake_redeposition_copper",
+      "developer_filter_bypass_speck"
+    ],
+    "source_title_fr": "Filtration du révélateur et cuivre parasite par résine redéposée",
+    "content_fr": "Soumettre à la commission MRB les panneaux avec cuivre parasite piégé sous le vernis durci en zone haute tension."
+  },
+  {
+    "doc_id": "SOP-PCB-30",
+    "source_title": "AOI Bare-Substrate Floating Copper Island Triage & Clearance Disposition",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: isolated metallic copper residue remaining on bare dielectric substrate outside CAD Gerber conductor geometry. Overlay CAD Gerber reference on AOI station to confirm the copper island is non-functional spurious metal and measure radial clearance to all surrounding nets.",
+    "kind": "technical",
+    "defect_class": "spurious_copper",
+    "subsystems": [
+      "aoi_inspection"
+    ],
+    "failure_modes": [
+      "aoi_floating_copper_island",
+      "bare_substrate_metallic_residue"
+    ],
+    "source_title_fr": "AOI : îlots de cuivre flottants et décision d'isolement",
+    "content_fr": "Cause probable : résidu de cuivre isolé resté sur le diélectrique nu, hors de la géométrie Gerber des conducteurs. Superposer la référence Gerber au poste AOI pour confirmer que l'îlot n'est pas fonctionnel et mesurer l'isolement avec les nets voisins."
+  },
+  {
+    "doc_id": "SOP-PCB-30",
+    "source_title": "AOI Bare-Substrate Floating Copper Island Triage & Clearance Disposition",
+    "step_ref": "Step 3.1",
+    "content": "Remove spurious copper islands encroaching on minimum electrical spacing using precision rework blade, vacuum loose debris, and verify pass on AOI re-scan.",
+    "kind": "technical",
+    "defect_class": "spurious_copper",
+    "subsystems": [
+      "aoi_inspection"
+    ],
+    "failure_modes": [
+      "aoi_floating_copper_island",
+      "bare_substrate_metallic_residue"
+    ],
+    "source_title_fr": "AOI : îlots de cuivre flottants et décision d'isolement",
+    "content_fr": "Retirer avec une lame de précision les îlots de cuivre qui empiètent sur l'espacement minimal, aspirer les débris et vérifier le nouveau passage AOI."
+  },
+  {
+    "doc_id": "SOP-PCB-30",
+    "source_title": "AOI Bare-Substrate Floating Copper Island Triage & Clearance Disposition",
+    "step_ref": "Step 3.2",
+    "content": "Notify etching line lead to audit bath regeneration parameters if floating copper island rate exceeds SPC warning limit.",
+    "kind": "technical",
+    "defect_class": "spurious_copper",
+    "subsystems": [
+      "aoi_inspection"
+    ],
+    "failure_modes": [
+      "aoi_floating_copper_island",
+      "bare_substrate_metallic_residue"
+    ],
+    "source_title_fr": "AOI : îlots de cuivre flottants et décision d'isolement",
+    "content_fr": "Prévenir le responsable de la ligne de gravure pour contrôler la régénération du bain si le taux d'îlots dépasse la limite d'alerte SPC."
+  },
+  {
+    "doc_id": "SOP-PCB-31",
+    "source_title": "IPC-A-610 Class 2/3 Routine AOI Conformity Release & Traceability",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: no manufacturing defect present; copper trace geometry, annular rings, and dielectric clearances conform fully to IPC-A-610 acceptance criteria. Confirm AOI optical scan shows continuous conductor edges, intact drilled pads, and clean dielectric channels within nominal CAD tolerances.",
+    "kind": "technical",
+    "defect_class": "normal_ok",
+    "subsystems": [
+      "aoi_inspection"
+    ],
+    "failure_modes": [
+      "routine_aoi_conformity_check",
+      "false_alarm_ticket_verification"
+    ],
+    "source_title_fr": null,
+    "content_fr": null
+  },
+  {
+    "doc_id": "SOP-PCB-31",
+    "source_title": "IPC-A-610 Class 2/3 Routine AOI Conformity Release & Traceability",
+    "step_ref": "Step 3.1",
+    "content": "Record automated AOI conformity pass against panel barcode in MES traceability log and advance lot directly to downstream manufacturing stage without rework.",
+    "kind": "technical",
+    "defect_class": "normal_ok",
+    "subsystems": [
+      "aoi_inspection"
+    ],
+    "failure_modes": [
+      "routine_aoi_conformity_check",
+      "false_alarm_ticket_verification"
+    ],
+    "source_title_fr": null,
+    "content_fr": null
+  },
+  {
+    "doc_id": "SOP-PCB-31",
+    "source_title": "IPC-A-610 Class 2/3 Routine AOI Conformity Release & Traceability",
+    "step_ref": "Step 3.2",
+    "content": "If an operator ticket flagged a suspected line anomaly, archive the verified defect-free reference image to close the quality alert.",
+    "kind": "technical",
+    "defect_class": "normal_ok",
+    "subsystems": [
+      "aoi_inspection"
+    ],
+    "failure_modes": [
+      "routine_aoi_conformity_check",
+      "false_alarm_ticket_verification"
+    ],
+    "source_title_fr": null,
+    "content_fr": null
+  },
+  {
+    "doc_id": "SOP-PCB-32",
+    "source_title": "Post-Etch Line First-Article Conformity & Batch Sign-Off",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: no etching anomaly detected; conductor line-width and spacing coupons measure within +/-5% of Gerber nominal specification. Verify line-width test coupon measurement and visual patch inspection confirm zero bridging, zero opens, and clean substrate stripping.",
+    "kind": "technical",
+    "defect_class": "normal_ok",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "post_etch_first_article_ok",
+      "etch_parameter_audit_pass"
+    ],
+    "source_title_fr": null,
+    "content_fr": null
+  },
+  {
+    "doc_id": "SOP-PCB-32",
+    "source_title": "Post-Etch Line First-Article Conformity & Batch Sign-Off",
+    "step_ref": "Step 3.1",
+    "content": "Sign off post-etch first-article conformity in batch traveller ET-FA-32 and authorize continuous conveyor production without corrective rework.",
+    "kind": "technical",
+    "defect_class": "normal_ok",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "post_etch_first_article_ok",
+      "etch_parameter_audit_pass"
+    ],
+    "source_title_fr": null,
+    "content_fr": null
+  },
+  {
+    "doc_id": "SOP-PCB-32",
+    "source_title": "Post-Etch Line First-Article Conformity & Batch Sign-Off",
+    "step_ref": "Step 3.2",
+    "content": "Retain optical first-article snapshot in SPC archive for shift handover audit.",
+    "kind": "technical",
+    "defect_class": "normal_ok",
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [
+      "post_etch_first_article_ok",
+      "etch_parameter_audit_pass"
+    ],
+    "source_title_fr": null,
+    "content_fr": null
+  },
+  {
+    "doc_id": "SOP-PCB-33",
+    "source_title": "CNC Drilling & Annular Ring Registration Routine Acceptance",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: no drilling or pad defect present; hole centering and copper annular ring width meet IPC-A-610 breakout-free requirements. Confirm concentric through-hole registration within pad copper land and absence of entry burrs or missing drills on sampled patch.",
+    "kind": "technical",
+    "defect_class": "normal_ok",
+    "subsystems": [
+      "cnc_drilling"
+    ],
+    "failure_modes": [
+      "cnc_via_registration_pass",
+      "drill_lot_routine_audit_ok"
+    ],
+    "source_title_fr": null,
+    "content_fr": null
+  },
+  {
+    "doc_id": "SOP-PCB-33",
+    "source_title": "CNC Drilling & Annular Ring Registration Routine Acceptance",
+    "step_ref": "Step 3.1",
+    "content": "Log compliant CNC drilling inspection status in MES work-order traveller and release panel stack to desmear/plating queue.",
+    "kind": "technical",
+    "defect_class": "normal_ok",
+    "subsystems": [
+      "cnc_drilling"
+    ],
+    "failure_modes": [
+      "cnc_via_registration_pass",
+      "drill_lot_routine_audit_ok"
+    ],
+    "source_title_fr": null,
+    "content_fr": null
+  },
+  {
+    "doc_id": "SOP-PCB-33",
+    "source_title": "CNC Drilling & Annular Ring Registration Routine Acceptance",
+    "step_ref": "Step 3.2",
+    "content": "Maintain standard spindle hit-count replacement schedule; no corrective action required.",
+    "kind": "technical",
+    "defect_class": "normal_ok",
+    "subsystems": [
+      "cnc_drilling"
+    ],
+    "failure_modes": [
+      "cnc_via_registration_pass",
+      "drill_lot_routine_audit_ok"
+    ],
+    "source_title_fr": null,
+    "content_fr": null
+  },
+  {
+    "doc_id": "SOP-PCB-34",
+    "source_title": "Solder Mask Registration & Surface Finish Routine Release",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: no defect detected; solder mask dam alignment, pad apertures, and copper traces satisfy all optical acceptance thresholds. Confirm pad apertures are free of mask encroachment and adjacent traces exhibit clean dielectric separation on optical scan.",
+    "kind": "technical",
+    "defect_class": "normal_ok",
+    "subsystems": [
+      "solder_mask"
+    ],
+    "failure_modes": [
+      "solder_mask_registration_ok",
+      "lpi_visual_sample_pass"
+    ],
+    "source_title_fr": null,
+    "content_fr": null
+  },
+  {
+    "doc_id": "SOP-PCB-34",
+    "source_title": "Solder Mask Registration & Surface Finish Routine Release",
+    "step_ref": "Step 3.1",
+    "content": "Stamp batch conformity pass SM-OK-34 in MES quality ledger and advance lot to final electrical test without intervention.",
+    "kind": "technical",
+    "defect_class": "normal_ok",
+    "subsystems": [
+      "solder_mask"
+    ],
+    "failure_modes": [
+      "solder_mask_registration_ok",
+      "lpi_visual_sample_pass"
+    ],
+    "source_title_fr": null,
+    "content_fr": null
+  },
+  {
+    "doc_id": "SOP-PCB-34",
+    "source_title": "Solder Mask Registration & Surface Finish Routine Release",
+    "step_ref": "Step 3.2",
+    "content": "Close routine station verification ticket with zero non-conformance count.",
+    "kind": "technical",
+    "defect_class": "normal_ok",
+    "subsystems": [
+      "solder_mask"
+    ],
+    "failure_modes": [
+      "solder_mask_registration_ok",
+      "lpi_visual_sample_pass"
+    ],
+    "source_title_fr": null,
+    "content_fr": null
+  },
+  {
+    "doc_id": "SOP-PCB-35",
+    "source_title": "Post-Reflow Optical Conformity & Outgoing Lot Release Protocol",
+    "step_ref": "Step 2.1",
+    "content": "Probable cause: no solder or conductor defect observed; inspected PCB patch conforms to outgoing IPC-A-610 visual quality standards. Verify inspected board patch exhibits intact pad lands, uniform trace contours, and zero conductive bridging or foreign metallic residue.",
+    "kind": "technical",
+    "defect_class": "normal_ok",
+    "subsystems": [
+      "reflow_oven"
+    ],
+    "failure_modes": [
+      "post_reflow_visual_ok",
+      "thermal_profile_audit_pass"
+    ],
+    "source_title_fr": null,
+    "content_fr": null
+  },
+  {
+    "doc_id": "SOP-PCB-35",
+    "source_title": "Post-Reflow Optical Conformity & Outgoing Lot Release Protocol",
+    "step_ref": "Step 3.1",
+    "content": "Approve outgoing lot step in MES traceability database and transfer accepted panels to packaging/final test queue with zero rework.",
+    "kind": "technical",
+    "defect_class": "normal_ok",
+    "subsystems": [
+      "reflow_oven"
+    ],
+    "failure_modes": [
+      "post_reflow_visual_ok",
+      "thermal_profile_audit_pass"
+    ],
+    "source_title_fr": null,
+    "content_fr": null
+  },
+  {
+    "doc_id": "SOP-PCB-35",
+    "source_title": "Post-Reflow Optical Conformity & Outgoing Lot Release Protocol",
+    "step_ref": "Step 3.2",
+    "content": "Attach automated AOI pass certificate to shift quality log.",
+    "kind": "technical",
+    "defect_class": "normal_ok",
+    "subsystems": [
+      "reflow_oven"
+    ],
+    "failure_modes": [
+      "post_reflow_visual_ok",
+      "thermal_profile_audit_pass"
+    ],
+    "source_title_fr": null,
+    "content_fr": null
+  },
+  {
+    "doc_id": "SOP-EHS-01",
+    "source_title": "ESD Workstation Grounding & Optical Rework Bench Safety",
+    "step_ref": "Step 1.1",
+    "content": "Connect and test a 1 MOhm ESD wrist-strap on a grounded dissipative mat and wear cut-resistant finger cots plus safety eye protection before handling or micro-trimming PCB panels.",
+    "kind": "safety",
+    "defect_class": null,
+    "subsystems": [
+      "aoi_inspection",
+      "general_pcb_line"
+    ],
+    "failure_modes": [],
+    "source_title_fr": "Poste ESD : mise à la terre et sécurité de l'établi optique",
+    "content_fr": "Brancher et tester un bracelet antistatique ESD de 1 MOhm sur un tapis dissipateur relié à la terre, et porter des doigtiers anti-coupure et des lunettes de protection avant de manipuler les panneaux."
+  },
+  {
+    "doc_id": "SOP-EHS-01",
+    "source_title": "ESD Workstation Grounding & Optical Rework Bench Safety",
+    "step_ref": "Step 1.2",
+    "content": "Engage local benchtop HEPA/carbon fume extraction whenever performing heated desoldering or solvent cleaning on PCB assemblies.",
+    "kind": "safety",
+    "defect_class": null,
+    "subsystems": [
+      "aoi_inspection",
+      "general_pcb_line"
+    ],
+    "failure_modes": [],
+    "source_title_fr": "Poste ESD : mise à la terre et sécurité de l'établi optique",
+    "content_fr": "Mettre en marche l'aspiration de fumées HEPA et charbon de l'établi pour tout dessoudage à chaud ou nettoyage au solvant."
+  },
+  {
+    "doc_id": "SOP-EHS-02",
+    "source_title": "Chemical Copper Etching Line PPE & LOTO Isolation Procedure",
+    "step_ref": "Step 1.1",
+    "content": "Wear chemical-splash goggles, face shield, acid-resistant apron, and dual nitrile gloves before opening etching chamber covers or sampling cupric chloride solution.",
+    "kind": "safety",
+    "defect_class": null,
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [],
+    "source_title_fr": "Ligne de gravure chimique : EPI et consignation LOTO",
+    "content_fr": "Porter des lunettes anti-projections, un écran facial, un tablier résistant aux acides et deux paires de gants nitrile avant d'ouvrir la chambre de gravure ou de prélever le chlorure cuivrique."
+  },
+  {
+    "doc_id": "SOP-EHS-02",
+    "source_title": "Chemical Copper Etching Line PPE & LOTO Isolation Procedure",
+    "step_ref": "Step 1.2",
+    "content": "Execute LOTO lockout/tagout on etcher spray pumps and conveyor drive motor and verify acid-mist fume extraction airflow (>0.5 m/s) prior to nozzle maintenance.",
+    "kind": "safety",
+    "defect_class": null,
+    "subsystems": [
+      "etching_line"
+    ],
+    "failure_modes": [],
+    "source_title_fr": "Ligne de gravure chimique : EPI et consignation LOTO",
+    "content_fr": "Consigner selon LOTO les pompes de pulvérisation et le moteur du convoyeur, puis vérifier le débit d'aspiration des vapeurs acides (>0,5 m/s) avant l'entretien des buses."
+  },
+  {
+    "doc_id": "SOP-EHS-03",
+    "source_title": "CNC Drilling Spindle LOTO Isolation & Fibreglass Dust PPE",
+    "step_ref": "Step 1.1",
+    "content": "Wear ANSI Z87.1 safety goggles, ESD wrist-strap, and P2/N95 particulate respirator when clearing FR-4 glass-epoxy drill dust or handling sharp carbide micro-bits.",
+    "kind": "safety",
+    "defect_class": null,
+    "subsystems": [
+      "cnc_drilling"
+    ],
+    "failure_modes": [],
+    "source_title_fr": "Perçage CNC : consignation de la broche et poussières de verre",
+    "content_fr": "Porter des lunettes ANSI Z87.1, un bracelet antistatique ESD et un masque P2/N95 pour retirer la poussière de FR-4 ou manipuler les micro-forets en carbure."
+  },
+  {
+    "doc_id": "SOP-EHS-03",
+    "source_title": "CNC Drilling Spindle LOTO Isolation & Fibreglass Dust PPE",
+    "step_ref": "Step 1.2",
+    "content": "Apply electrical and pneumatic LOTO lockout/tagout on the CNC spindle controller and wait for complete 0 RPM spindle stop before accessing the tool magazine.",
+    "kind": "safety",
+    "defect_class": null,
+    "subsystems": [
+      "cnc_drilling"
+    ],
+    "failure_modes": [],
+    "source_title_fr": "Perçage CNC : consignation de la broche et poussières de verre",
+    "content_fr": "Consigner selon LOTO l'alimentation électrique et pneumatique de la broche CNC et attendre l'arrêt complet à 0 tr/min avant d'accéder au magasin d'outils."
+  },
+  {
+    "doc_id": "SOP-EHS-04",
+    "source_title": "Reflow Oven Thermal PPE, Fume Extraction & LOTO Safety",
+    "step_ref": "Step 1.1",
+    "content": "Don heat-resistant thermal gloves, safety goggles, and grounded ESD wrist-strap before handling hot panels or performing manual braid rework.",
+    "kind": "safety",
+    "defect_class": null,
+    "subsystems": [
+      "reflow_oven"
+    ],
+    "failure_modes": [],
+    "source_title_fr": "Four de refusion : EPI thermiques, fumées et consignation",
+    "content_fr": "Porter des gants thermiques, des lunettes de sécurité et un bracelet antistatique ESD relié à la terre avant de manipuler des panneaux chauds ou de retoucher à la tresse."
+  },
+  {
+    "doc_id": "SOP-EHS-04",
+    "source_title": "Reflow Oven Thermal PPE, Fume Extraction & LOTO Safety",
+    "step_ref": "Step 1.2",
+    "content": "Verify reflow hood fume extraction interlock is active and apply electrical LOTO lockout/tagout with zone cooldown below 50 C before opening oven internals.",
+    "kind": "safety",
+    "defect_class": null,
+    "subsystems": [
+      "reflow_oven"
+    ],
+    "failure_modes": [],
+    "source_title_fr": "Four de refusion : EPI thermiques, fumées et consignation",
+    "content_fr": "Vérifier que l'aspiration de la hotte est active, consigner le four selon LOTO et attendre un refroidissement sous 50 C avant d'ouvrir l'intérieur."
+  },
+  {
+    "doc_id": "SOP-EHS-05",
+    "source_title": "Photolithography / Solder Mask UV, Chemical PPE & ESD Protocol",
+    "step_ref": "Step 1.1",
+    "content": "Wear UV-blocking eye protection, nitrile gloves, and grounded ESD footwear/wrist-strap when handling uncured LPI solder mask ink or alkaline developer baths.",
+    "kind": "safety",
+    "defect_class": null,
+    "subsystems": [
+      "solder_mask"
+    ],
+    "failure_modes": [],
+    "source_title_fr": "Vernis épargne et photolithographie : UV, produits chimiques et ESD",
+    "content_fr": "Porter des lunettes anti-UV, des gants nitrile et un bracelet ou des chaussures ESD reliés à la terre pour manipuler l'encre non durcie ou les bains de révélateur alcalin."
+  },
+  {
+    "doc_id": "SOP-EHS-05",
+    "source_title": "Photolithography / Solder Mask UV, Chemical PPE & ESD Protocol",
+    "step_ref": "Step 1.2",
+    "content": "Ensure local organic-vapor fume extraction is running and engage LOTO electrical isolation on UV exposure lamp ballasts before cleaning optical frames.",
+    "kind": "safety",
+    "defect_class": null,
+    "subsystems": [
+      "solder_mask"
+    ],
+    "failure_modes": [],
+    "source_title_fr": "Vernis épargne et photolithographie : UV, produits chimiques et ESD",
+    "content_fr": "Vérifier que l'aspiration des vapeurs organiques fonctionne et consigner selon LOTO les lampes UV avant de nettoyer les cadres optiques."
+  },
+  {
+    "doc_id": "SOP-EHS-06",
+    "source_title": "In-Line Conveyor Transfer LOTO & ESD Handling Standard",
+    "step_ref": "Step 1.1",
+    "content": "Verify ESD wrist-strap continuity tester green indicator and wear lint-free antistatic gloves plus safety glasses before touching bare copper panels.",
+    "kind": "safety",
+    "defect_class": null,
+    "subsystems": [
+      "general_pcb_line",
+      "aoi_inspection"
+    ],
+    "failure_modes": [],
+    "source_title_fr": "Convoyeur : consignation LOTO et manipulation ESD",
+    "content_fr": "Vérifier le voyant vert du testeur de bracelet antistatique ESD et porter des gants antistatiques non pelucheux et des lunettes de sécurité avant de toucher les panneaux de cuivre nu."
+  },
+  {
+    "doc_id": "SOP-EHS-06",
+    "source_title": "In-Line Conveyor Transfer LOTO & ESD Handling Standard",
+    "step_ref": "Step 1.2",
+    "content": "De-energize and padlock conveyor drive disconnect under LOTO procedure before adjusting transfer guide rails or clearing jammed boards.",
+    "kind": "safety",
+    "defect_class": null,
+    "subsystems": [
+      "general_pcb_line",
+      "aoi_inspection"
+    ],
+    "failure_modes": [],
+    "source_title_fr": "Convoyeur : consignation LOTO et manipulation ESD",
+    "content_fr": "Couper et cadenasser l'alimentation du convoyeur selon la procédure LOTO avant de régler les rails ou de dégager une carte bloquée."
+  },
+  {
+    "doc_id": "SOP-EHS-07",
+    "source_title": "AOI & Cleanroom Rework ESD Grounding and Eye/Fume Protection",
+    "step_ref": "Step 1.1",
+    "content": "Fasten a calibrated ESD wrist-strap to the common-point ground jack and wear protective goggles plus nitrile gloves before inspecting or reworking PCB panels.",
+    "kind": "safety",
+    "defect_class": null,
+    "subsystems": [
+      "aoi_inspection",
+      "solder_mask",
+      "general_pcb_line"
+    ],
+    "failure_modes": [],
+    "source_title_fr": "AOI et retouche en salle propre : ESD, yeux et fumées",
+    "content_fr": "Fixer un bracelet antistatique ESD calibré à la prise de terre commune et porter des lunettes de protection et des gants nitrile avant d'inspecter ou de retoucher les panneaux."
+  },
+  {
+    "doc_id": "SOP-EHS-07",
+    "source_title": "AOI & Cleanroom Rework ESD Grounding and Eye/Fume Protection",
+    "step_ref": "Step 1.2",
+    "content": "Confirm benchtop fume extraction capture velocity and apply LOTO electrical isolation before servicing optical imaging or developer modules.",
+    "kind": "safety",
+    "defect_class": null,
+    "subsystems": [
+      "aoi_inspection",
+      "solder_mask",
+      "general_pcb_line"
+    ],
+    "failure_modes": [],
+    "source_title_fr": "AOI et retouche en salle propre : ESD, yeux et fumées",
+    "content_fr": "Confirmer la vitesse de captage de l'aspiration et appliquer la consignation électrique LOTO avant d'intervenir sur les modules optiques ou de développement."
+  },
+  {
+    "doc_id": "SOP-EHS-08",
+    "source_title": "Wet-Process, Drilling & Thermal Line PPE and LOTO Standard",
+    "step_ref": "Step 1.1",
+    "content": "Equip chemical/thermal PPE (splash goggles, nitrile or thermal gloves, antistatic ESD smock) matched to the active workstation hazard plaque prior to board handling.",
+    "kind": "safety",
+    "defect_class": null,
+    "subsystems": [
+      "etching_line",
+      "cnc_drilling",
+      "reflow_oven"
+    ],
+    "failure_modes": [],
+    "source_title_fr": "Lignes humide, perçage et thermique : EPI et LOTO",
+    "content_fr": "Porter les EPI chimiques ou thermiques (lunettes anti-projections, gants nitrile ou thermiques, blouse antistatique ESD) indiqués sur la plaque de danger du poste avant de manipuler les cartes."
+  },
+  {
+    "doc_id": "SOP-EHS-08",
+    "source_title": "Wet-Process, Drilling & Thermal Line PPE and LOTO Standard",
+    "step_ref": "Step 1.2",
+    "content": "Perform full electrical and fluid/pneumatic LOTO lockout/tagout and verify active fume extraction ventilation before opening process chambers.",
+    "kind": "safety",
+    "defect_class": null,
+    "subsystems": [
+      "etching_line",
+      "cnc_drilling",
+      "reflow_oven"
+    ],
+    "failure_modes": [],
+    "source_title_fr": "Lignes humide, perçage et thermique : EPI et LOTO",
+    "content_fr": "Consigner selon LOTO l'électricité, les fluides et la pneumatique, puis vérifier l'aspiration des fumées avant d'ouvrir les chambres de procédé."
+  },
+  {
+    "doc_id": "SOP-EHS-09",
+    "source_title": "Final Inspection & Micro-Rework ESD, PPE, and Fume Control",
+    "step_ref": "Step 1.1",
+    "content": "Verify dual-wire ESD wrist-strap grounding on antistatic mat and wear safety goggles with nitrile gloves before probing or micro-trimming PCB traces.",
+    "kind": "safety",
+    "defect_class": null,
+    "subsystems": [
+      "aoi_inspection",
+      "general_pcb_line",
+      "solder_mask"
+    ],
+    "failure_modes": [],
+    "source_title_fr": "Inspection finale et micro-retouche : ESD, EPI et fumées",
+    "content_fr": "Vérifier la mise à la terre du bracelet antistatique ESD double fil et porter des lunettes de sécurité et des gants nitrile avant de sonder ou de retoucher les pistes."
+  },
+  {
+    "doc_id": "SOP-EHS-09",
+    "source_title": "Final Inspection & Micro-Rework ESD, PPE, and Fume Control",
+    "step_ref": "Step 1.2",
+    "content": "Activate localized HEPA/solvent fume extraction arm and lock out automated conveyor actuators under LOTO rules before manual board retrieval.",
+    "kind": "safety",
+    "defect_class": null,
+    "subsystems": [
+      "aoi_inspection",
+      "general_pcb_line",
+      "solder_mask"
+    ],
+    "failure_modes": [],
+    "source_title_fr": "Inspection finale et micro-retouche : ESD, EPI et fumées",
+    "content_fr": "Mettre en marche le bras d'aspiration HEPA et consigner les actionneurs du convoyeur selon LOTO avant de retirer une carte à la main."
+  },
+  {
+    "doc_id": "SOP-EHS-10",
+    "source_title": "Heavy PCB Process Equipment LOTO Isolation & Operator PPE",
+    "step_ref": "Step 1.1",
+    "content": "Don mandatory workstation PPE (chemical goggles/face shield or thermal gloves plus ESD grounding strap) prior to inspecting process-line panels.",
+    "kind": "safety",
+    "defect_class": null,
+    "subsystems": [
+      "etching_line",
+      "cnc_drilling",
+      "reflow_oven"
+    ],
+    "failure_modes": [],
+    "source_title_fr": "Équipements lourds : consignation LOTO et EPI opérateur",
+    "content_fr": "Porter les EPI obligatoires du poste (lunettes chimiques et écran facial, ou gants thermiques, avec bracelet antistatique ESD) avant d'inspecter les panneaux en ligne."
+  },
+  {
+    "doc_id": "SOP-EHS-10",
+    "source_title": "Heavy PCB Process Equipment LOTO Isolation & Operator PPE",
+    "step_ref": "Step 1.2",
+    "content": "De-energize main breaker under personal LOTO padlock/tagout and confirm active exhaust fume extraction before any mechanical, etching, or oven intervention.",
+    "kind": "safety",
+    "defect_class": null,
+    "subsystems": [
+      "etching_line",
+      "cnc_drilling",
+      "reflow_oven"
+    ],
+    "failure_modes": [],
+    "source_title_fr": "Équipements lourds : consignation LOTO et EPI opérateur",
+    "content_fr": "Couper le disjoncteur principal sous cadenas LOTO personnel et confirmer l'aspiration active des fumées avant toute intervention mécanique, de gravure ou sur four."
+  }
+]

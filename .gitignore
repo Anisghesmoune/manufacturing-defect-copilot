@@ -19,6 +19,7 @@ data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
+data/llm_dataset/*
 models_artifacts/*
 !models_artifacts/.gitkeep
 outputs/*
@@ -39,3 +40,10 @@ outputs/*
 .DS_Store
 Thumbs.db
 
+
+# Journal local des validations humaines
+outputs/*.sqlite3*
+
+# Vraies images de la démo : dérivées de PKU-Market-PCB, à garder privées
+data/samples/reel/
+data/references/

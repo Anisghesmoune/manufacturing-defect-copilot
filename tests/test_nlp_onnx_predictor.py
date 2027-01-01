@@ -1,8 +1,10 @@
 """Tests unitaires — Module 2 (NLP) Partie 5 : Décodage ONNX calibré & endpoint FastAPI."""
 
+from collections.abc import Iterator
 import math
 
 import numpy as np
+import pytest
 from fastapi.testclient import TestClient
 
 from api.main import app
@@ -51,8 +53,14 @@ def test_build_nlp_predictor_falls_back_to_mock_when_missing() -> None:
     assert isinstance(pred, MockNLPPredictor)
 
 
-def test_fastapi_health_and_nlp_predict_endpoint() -> None:
-    client = TestClient(app)
+@pytest.fixture
+def client(monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
+    monkeypatch.setenv("INSPECTRA_DEMO", "1")  # sans poids, l'API ne démarre qu'en mode démo explicite
+    with TestClient(app) as test_client:
+        yield test_client
+
+
+def test_fastapi_health_and_nlp_predict_endpoint(client: TestClient) -> None:
     r_health = client.get("/health")
     assert r_health.status_code == 200
     body = r_health.json()

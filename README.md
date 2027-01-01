@@ -26,7 +26,7 @@ Inspectra_Project/
 │   ├── rag/                    # Module 3 : Indexation & recherche hybride SOP
 │   └── llm/                    # Module 4 : Prompting / LoRA rapport sourcé
 ├── api/main.py                 # API FastAPI (/health, /vision/predict, /analyze)
-├── ui/                         # Interface utilisateur (Streamlit / React)
+├── ui/                         # Page de démonstration, en français ou en anglais (voir ui/README.md)
 ├── scripts/download_models.py  # Téléchargement des poids depuis Hugging Face Hub
 ├── data/                       # Données brutes & patchs (ignorés par Git)
 ├── models_artifacts/           # Poids entraînés .pt/.onnx/LoRA (ignorés par Git)
@@ -52,6 +52,11 @@ pytest
 uvicorn api.main:app --reload
 # Documentation interactive : http://127.0.0.1:8000/docs
 ```
+
+Sans les poids ni l'index RAG, l'API refuse de démarrer, pour ne pas montrer des résultats simulés sans le dire.
+`python scripts/download_models.py --module all` les télécharge depuis Hugging Face ; `INSPECTRA_DEMO=1` accepte des briques
+simulées, signalées à l'écran. Sous Windows, `demo.bat` (français) et `demo-en.bat` (anglais) lancent tout : voir
+[ui/README.md](ui/README.md).
 
 ## Workflow Git + Kaggle/Colab + Hugging Face
 1. **Coder et tester localement** dans `modules/<module>/` (jamais toute la logique dans un notebook).

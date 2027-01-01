@@ -1,0 +1,30 @@
+[
+  {
+    "image": "carte_mouse_bite.jpg",
+    "label": "Morsure de souris",
+    "ticket": "Défaut bord de piste (mouse bite) relevé en sortie gravure ETCH-L2. Lot à isoler.",
+    "label_en": "Mouse bite",
+    "ticket_en": "Mouse bites on trace edges after etching bath ETCH-L2. Line still running, check planned this week."
+  },
+  {
+    "image": "carte_short.jpg",
+    "label": "Court-circuit",
+    "ticket": "Bavure gravure ETCH-L2 provoquant un court-circuit entre rail 5V et masse. Lot à isoler.",
+    "label_en": "Short circuit",
+    "ticket_en": "Copper burr left by etching line ETCH-L2, causing a short circuit between two traces. Needs a fix today."
+  },
+  {
+    "image": "carte_ambiguous.jpg",
+    "label": "Cas douteux",
+    "ticket": "Défaut bord de piste (mouse bite ?) relevé en sortie gravure ETCH-L2. Lot à isoler.",
+    "label_en": "Doubtful case",
+    "ticket_en": "Mouse bites on trace edges after etching bath ETCH-L2. Line still running, check planned this week."
+  },
+  {
+    "image": "carte_normal_ok.jpg",
+    "label": "Carte conforme",
+    "ticket": "Contrôle périodique du lot LOT-2462, rien à signaler.",
+    "label_en": "Good board",
+    "ticket_en": "Routine inspection of lot LOT-2462, nothing to report."
+  }
+]

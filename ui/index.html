@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inspectra</title>
+<link rel="stylesheet" href="/ui/app.css?v=3">
+<script src="/ui/app.js?v=4" defer></script>
+</head>
+<body>
+<header class="top">
+  <strong class="brand">Inspectra</strong>
+  <p id="mode" class="mode" role="status"></p>
+  <p id="llm-state" class="mode" role="status" hidden></p>
+  <button type="button" id="open-history" class="plain" data-en="History">Historique</button>
+</header>
+
+<div class="bench">
+  <form id="intake" class="intake" aria-label="Carte à analyser">
+    <div class="field">
+      <span class="label" id="image-label" data-en="Board photo">Photo de la carte</span>
+      <label class="drop" id="drop">
+        <input type="file" id="image" accept="image/jpeg,image/png,image/bmp,image/webp" aria-labelledby="image-label">
+        <img id="preview" alt="" hidden>
+        <span id="drop-hint" data-en="Drop a whole board or a close-up, or click to choose">Déposer une carte entière ou un gros plan, ou cliquer pour choisir</span>
+      </label>
+      <p class="filename" id="filename"></p>
+    </div>
+    <div class="field">
+      <label class="label" for="ticket" data-en="Operator ticket">Ticket de l'opérateur</label>
+      <textarea id="ticket" rows="4" maxlength="2000" placeholder="Ce que l'opérateur a constaté, et sur quelle ligne"></textarea>
+    </div>
+    <button type="submit" class="primary" id="run" data-en="Analyse the board">Analyser la carte</button>
+    <p class="error" id="form-error" role="alert" hidden></p>
+    <div class="samples" id="samples" hidden>
+      <span class="label" id="samples-label" data-en="Example cases">Cas d'exemple</span>
+      <div id="sample-list"></div>
+    </div>
+  </form>
+
+  <main id="chain" class="chain" aria-live="polite">
+    <section class="node" id="node-vision"><h2>Image</h2><div class="body"></div></section>
+    <section class="node" id="node-nlp"><h2>Ticket</h2><div class="body"></div></section>
+    <section class="node" id="node-rag"><h2 data-en="Procedures">Procédures</h2><div class="body"></div></section>
+    <section class="node" id="node-report"><h2 data-en="Report">Rapport</h2><div class="body"></div></section>
+    <section class="node" id="node-review"><h2 data-en="Human decision">Décision humaine</h2><div class="body"></div></section>
+  </main>
+</div>
+
+<dialog id="history" aria-labelledby="history-title">
+  <div class="dialog-head">
+    <h2 id="history-title" data-en="Recent analyses">Analyses récentes</h2>
+    <button type="button" class="plain" id="close-history" data-en="Close">Fermer</button>
+  </div>
+  <div id="history-body"></div>
+</dialog>
+</body>
+</html>
